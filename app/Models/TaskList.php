@@ -14,7 +14,11 @@ class TaskList extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'list_title', ];
+    protected $fillable = [
+    'user_id',
+    'list_title',
+    'created_at',
+    ];
 
     public function user(): BelongsTo
     {

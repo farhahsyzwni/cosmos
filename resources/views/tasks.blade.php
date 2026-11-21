@@ -5,15 +5,6 @@
 
 @section('content')
 
-@php
-    $taskLists = [
-        ['title' => 'Report Writing', 'created_at' => '8/5/2026', 'pending_tasks' => 5],
-        ['title' => 'Database Design', 'created_at' => '8/5/2026', 'pending_tasks' => 3],
-        ['title' => 'Group Assignment', 'created_at' => '8/5/2026', 'pending_tasks' => 4],
-        ['title' => 'HCI Quiz Prep', 'created_at' => '8/5/2026', 'pending_tasks' => 8],
-    ];
-@endphp
-
 <section class="min-h-[calc(100vh-70px)] bg-[#160F2C] px-3 py-[75px] text-white sm:px-5">
 
     <div class="mx-auto min-h-[620px] max-w-[1400px] rounded-[20px] bg-[#302851] px-5 pb-12 pt-6 sm:px-8 lg:px-12">
@@ -33,35 +24,51 @@
         {{-- Existing task list cards --}}
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
 
-            @foreach ($taskLists as $taskList)
-                <button
-                    type="button"
-                    class="task-list-trigger w-full text-left"
-                    data-list="{{ $taskList['title'] }}"
-                >
-                    <x-ui.tasklistcard
-                        :title="$taskList['title']"
-                        :created-at="$taskList['created_at']"
-                        :pending-tasks="$taskList['pending_tasks']"
-                    />
-                </button>
-            @endforeach
+            @forelse ($taskLists as $taskList)
+            <button
+                type="button"
+                class="task-list-trigger w-full text-left"
+                data-list="{{ $taskList->list_title }}"
+            >
+                <x-ui.tasklistcard
+                    :title="$taskList->list_title"
+                    :created-at="$taskList->created_at
+                        ? \Carbon\Carbon::parse($taskList->created_at)->format('j/n/Y')
+                        : null"
+                    :pending-tasks="$taskList->pending_tasks"
+                />
+            </button>
+            @empty
+                <p class="col-span-full py-12 text-center text-[#D9D4E8]">
+                    You haven't created any task lists yet.
+                    Click Add Task List to get started!
+                </p>
+            @endforelse
 
         </div>
 
-        {{-- Individual tasks section --}}
-        <div id="taskSection" class="mt-12 hidden rounded-2xl bg-[#1A0E32] p-6">
+        
+{{-- Individual Tasks Modal --}}
+<div
+    id="taskSection"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4"
+>
 
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="relative max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#1A0E32] p-6 shadow-2xl sm:p-8">
 
-                <div>
-                    <h2 id="selectedListTitle" class="text-2xl font-bold">
-                        My Tasks
-                    </h2>
-                    <p class="mt-1 text-sm text-[#D9D4E8]">
-                        Manage your tasks and deadlines.
-                    </p>
-                </div>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+                <h2 id="selectedListTitle" class="text-2xl font-bold">
+                    My Tasks
+                </h2>
+
+                <p class="mt-1 text-sm text-[#D9D4E8]">
+                    Manage your tasks and deadlines.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
 
                 <button
                     id="addTaskBtn"
@@ -71,19 +78,80 @@
                     + Add Task
                 </button>
 
+                <button
+                    id="closeTaskSectionBtn"
+                    type="button"
+                    aria-label="Close task list"
+                    class="rounded-xl bg-[#453A65] px-4 py-3 text-xl hover:bg-[#593B9F]"
+                >
+                    &times;
+                </button>
+
             </div>
-
-            {{-- Tasks will be inserted here --}}
-            <div id="taskContainer" class="space-y-3"></div>
-
-            <p id="emptyTaskMessage" class="hidden py-8 text-center text-[#D9D4E8]">
-                No tasks yet. Click Add Task to get started.
-            </p>
 
         </div>
 
+        {{-- Tasks will be inserted here --}}
+        <div id="taskContainer" class="space-y-3"></div>
+
+        <p id="emptyTaskMessage" class="hidden py-8 text-center text-[#D9D4E8]">
+            No tasks yet. Click Add Task to get started.
+        </p>
+
+    </div>
+
+</div>
+
+
     </div>
 </section>
+
+
+{{-- Create Task List Modal --}}
+<x-ui.modal id="taskListFormModal" title="Create Task List">
+
+    <form action="{{ route('tasks.store') }}" method="POST" class="space-y-5">
+
+        @csrf
+
+        <div>
+            <label for="list_title" class="mb-2 block font-semibold">
+                Task List Name
+            </label>
+
+            <input
+                id="list_title"
+                name="list_title"
+                type="text"
+                required
+                maxlength="255"
+                placeholder="e.g. Assignment, Revision, Personal Tasks"
+                class="w-full rounded-xl border border-[#593B9F] bg-[#1A0E32] p-3 text-white outline-none focus:border-[#8ECECE]"
+            >
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3">
+
+            <button
+                type="button"
+                data-close-modal="taskListFormModal"
+                class="rounded-xl bg-[#453A65] px-5 py-3"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="rounded-xl bg-[#4090B3] px-6 py-3 font-semibold hover:brightness-110"
+            >
+                Create List
+            </button>
+
+        </div>
+
+    </form>
+
+</x-ui.modal>
 
 {{-- Create/Edit Task Modal --}}
 <x-ui.modal id="taskFormModal" title="Task Details">
@@ -175,7 +243,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const taskContainer = document.getElementById('taskContainer');
     const emptyMessage = document.getElementById('emptyTaskMessage');
     const taskForm = document.getElementById('taskForm');
+    const closeTaskSectionBtn = document.getElementById('closeTaskSectionBtn');
 
+    // Close task list popup
+    closeTaskSectionBtn.addEventListener('click', () => {
+        taskSection.classList.add('hidden');
+        taskSection.classList.remove('flex');
+    });
+    
     function saveTasks() {
         localStorage.setItem(storageKey, JSON.stringify(tasks));
     }
@@ -210,13 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedList;
 
             taskSection.classList.remove('hidden');
+            taskSection.classList.add('flex');
 
             renderTasks();
-
-            taskSection.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
         });
     });
 
@@ -392,10 +463,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Add Task List is not implemented in this version
-    document.getElementById('addTaskListBtn').addEventListener('click', () => {
-        alert('Task List creation will be added next.');
-    });
+        // Open create task list modal
+        document.getElementById('addTaskListBtn').addEventListener('click', () => {
+            openModal('taskListFormModal');
+        });
 
 });
 </script>
