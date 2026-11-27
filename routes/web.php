@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
@@ -8,10 +9,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Dashboard
 Route::get('/dashboard', function () {
     return view('dashboard');
-});
-
+})->middleware('auth')->name('dashboard');
 
 // Rename a task list
 Route::patch('/task-lists/{taskListId}', [TaskController::class, 'updateTaskList'])
@@ -23,6 +24,7 @@ Route::delete('/task-lists/{taskListId}', [TaskController::class, 'deleteTaskLis
     ->middleware('auth')
     ->name('tasks.lists.destroy');
 
+// Task list routes
 Route::get('/tasks', [TaskController::class, 'index'])
     ->middleware('auth')
     ->name('tasks.index');
@@ -31,32 +33,53 @@ Route::post('/tasks', [TaskController::class, 'store'])
     ->middleware('auth')
     ->name('tasks.store');
 
-// Create an individual task
+// Individual task routes
 Route::post('/task-lists/{taskListId}/tasks', [TaskController::class, 'storeTask'])
     ->middleware('auth')
     ->name('tasks.items.store');
 
-// Retrieve tasks belonging to a task list
 Route::get('/task-lists/{taskListId}/tasks', [TaskController::class, 'getTasks'])
     ->middleware('auth')
     ->name('tasks.items.index');
 
-// Update an existing task
 Route::patch('/task-lists/{taskListId}/tasks/{taskId}', [TaskController::class, 'updateTask'])
     ->middleware('auth')
     ->name('tasks.items.update');
 
-// Delete an existing task
 Route::delete('/task-lists/{taskListId}/tasks/{taskId}', [TaskController::class, 'deleteTask'])
     ->middleware('auth')
     ->name('tasks.items.destroy');
-    
-Route::get('/sessions', function () {
-    return view('sessions');
-})->name('sessions');
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+// Collaborative session routes
+Route::get('/sessions', [SessionController::class, 'index'])
+    ->name('sessions');
+
+Route::post('/sessions', [SessionController::class, 'create'])
+    ->name('sessions.create');
+
+Route::get('/sessions/{session_token}', [SessionController::class, 'show'])
+    ->middleware('auth')
+    ->name('sessions.show');
+
+Route::post('/sessions/guest/clear', function (Illuminate\Http\Request $request) {
+    $request->session()->forget('guest_session');
+    return redirect('/sessions');
+})->name('sessions.guest.clear');
+
+Route::post('/sessions/{session_token}/end', [SessionController::class, 'end'])
+    ->name('sessions.end');
+
+// Authentication routes
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
+
 Route::post('/login', [AuthController::class, 'login']);
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+
+Route::get('/register', [AuthController::class, 'showRegister'])
+    ->name('register');
+
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');

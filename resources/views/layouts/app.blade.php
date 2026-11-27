@@ -25,26 +25,41 @@
 
         <!-- Navigation -->
         <div class="flex items-center gap-8">
-            <a href="#" class="text-cosmos-muted hover:text-white">
+            <a href="{{ route('sessions') }}" class="{{ request()->is('sessions') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
                 Sessions
             </a>
 
-            <a href="#" class="text-cosmos-muted hover:text-white">
+            <a href="{{ route('tasks') }}" class="{{ request()->is('tasks') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
                 Tasks
             </a>
 
-            <a href="#" class="font-semibold text-white">
+            <a href="{{ route('dashboard') }}" class="{{ request()->is('dashboard') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
                 Dashboard
             </a>
         </div>
 
         <!-- Profile -->
         <div class="flex items-center gap-3">
+            @auth
             <div class="h-10 w-10 rounded-full bg-cosmos-purple"></div>
-
             <span>
-                Aisyah
+                {{ auth()->user()->username }}
             </span>
+
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="text-cosmos-muted hover:text-white">
+                    Logout
+                </button>
+            </form>
+            @else
+            <a href="{{ route('login') }}" class="text-cosmos-muted hover:text-white">
+                Login
+            </a>
+            <a href="{{ route('register') }}" class="text-cosmos-muted hover:text-white">
+                Register
+            </a>
+            @endauth
         </div>
 
     </nav>

@@ -14,6 +14,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -29,14 +30,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-        // Save the timezone to the authenticated user's account
-        if ($timezone) {
-            $user = Auth::user();
-            $user->timezone = $timezone;
-            $user->save();
-        }
+            // Save the timezone to the authenticated user's account
+            if ($timezone) {
+                $user = Auth::user();
+                $user->timezone = $timezone;
+                $user->save();
+            }
 
-        return redirect('/dashboard');
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
@@ -71,7 +72,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate(); 
 
-        return redirect('/dashboard');
+        return redirect()->intended('/dashboard');
     }
 
     public function logout(Request $request)

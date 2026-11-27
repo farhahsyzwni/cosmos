@@ -13,9 +13,14 @@
 
             {{-- Heading and subtitle --}}
             <div>
-                <h1 class="text-4xl font-extrabold uppercase tracking-wide">
+                <h1 class="font-sans text-3xl font-extrabold uppercase tracking-wide sm:text-[34px]">
                     {{ auth()->user()->username }}'s Task List
                 </h1>
+
+                <p class="mt-2 text-sm text-[#D9D4E8]">
+                    Organise your tasks, keep track of your progress, and make every moment count.
+                </p>
+            </div>
 
                 <p class="mt-2 text-s text-[#D9D4E8]">
                     Organise your tasks, keep track of your progress, and make every moment count.
