@@ -22,11 +22,7 @@
                 </p>
             </div>
 
-                <p class="mt-2 text-s text-[#D9D4E8]">
-                    Organise your tasks, keep track of your progress, and make every moment count.
-                </p>
-            </div>
-
+            {{-- Add Task List button --}}
             <x-ui.button type="button" variant="primary" id="addTaskListBtn">
                 + Add Task List
             </x-ui.button>

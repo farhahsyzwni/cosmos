@@ -29,7 +29,7 @@
                 Sessions
             </a>
 
-            <a href="{{ route('tasks') }}" class="{{ request()->is('tasks') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
+            <a href="{{ route('tasks.index') }}" class="{{ request()->is('tasks') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
                 Tasks
             </a>
 
