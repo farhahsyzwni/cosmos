@@ -31,6 +31,7 @@
 
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
+                <input type="hidden" name="timezone" id="timezone">
 
                     <!-- Email -->
                     <div>
@@ -63,5 +64,15 @@
                     <a href="{{ route('register') }}" class="font-medium text-cosmos-blue hover:text-cosmos-aqua">Register here</a>.</p>
             </div>
         </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const timezone = Intl.DateTimeFormat()
+                .resolvedOptions().timeZone;
+
+            document.getElementById('timezone').value = timezone;
+        });
+    </script>
+
     </body>
 </html>

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Tasks')
@@ -12,42 +11,49 @@
         {{-- Page heading --}}
         <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
-            <h1 class="text-3xl font-extrabold uppercase tracking-wide">
-                Aisyah's Task List
-            </h1>
+            {{-- Heading and subtitle --}}
+            <div>
+                <h1 class="text-4xl font-extrabold uppercase tracking-wide">
+                    {{ auth()->user()->username }}'s Task List
+                </h1>
+
+                <p class="mt-2 text-s text-[#D9D4E8]">
+                    Organise your tasks, keep track of your progress, and make every moment count.
+                </p>
+            </div>
 
             <x-ui.button type="button" variant="primary" id="addTaskListBtn">
                 + Add Task List
             </x-ui.button>
         </div>
-
+        
         {{-- Existing task list cards --}}
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
 
             @forelse ($taskLists as $taskList)
-            <button
-                type="button"
-                class="task-list-trigger w-full text-left"
-                data-list="{{ $taskList->list_title }}"
-            >
+
                 <x-ui.tasklistcard
                     :title="$taskList->list_title"
+                    :list-id="$taskList->list_id"
                     :created-at="$taskList->created_at
-                        ? \Carbon\Carbon::parse($taskList->created_at)->format('j/n/Y')
+                        ? \Carbon\Carbon::parse($taskList->created_at, 'UTC')
+                            ->setTimezone(auth()->user()->timezone ?? 'UTC')
+                            ->format('j/n/Y, g:i A')
                         : null"
                     :pending-tasks="$taskList->pending_tasks"
                 />
-            </button>
+
             @empty
+
                 <p class="col-span-full py-12 text-center text-[#D9D4E8]">
                     You haven't created any task lists yet.
                     Click Add Task List to get started!
                 </p>
+
             @endforelse
 
-        </div>
-
-        
+    </div>
+    
 {{-- Individual Tasks Modal --}}
 <div
     id="taskSection"
@@ -102,10 +108,8 @@
 
 </div>
 
-
     </div>
 </section>
-
 
 {{-- Create Task List Modal --}}
 <x-ui.modal id="taskListFormModal" title="Create Task List">
@@ -145,6 +149,57 @@
                 class="rounded-xl bg-[#4090B3] px-6 py-3 font-semibold hover:brightness-110"
             >
                 Create List
+            </button>
+
+        </div>
+
+    </form>
+
+</x-ui.modal>
+
+{{-- Rename Task List Modal --}}
+<x-ui.modal id="renameTaskListModal" title="Rename Task List">
+
+    <form
+        id="renameTaskListForm"
+        method="POST"
+        class="space-y-5"
+    >
+
+        @csrf
+        @method('PATCH')
+
+        <div>
+            <label for="rename_list_title" class="mb-2 block font-semibold">
+                Task List Name
+            </label>
+
+            <input
+                id="rename_list_title"
+                name="list_title"
+                type="text"
+                required
+                maxlength="100"
+                placeholder="Enter a new task list name"
+                class="w-full rounded-xl border border-[#593B9F] bg-[#1A0E32] p-3 text-white outline-none focus:border-[#8ECECE]"
+            >
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3">
+ 
+            <button
+                type="button"
+                data-close-modal="renameTaskListModal"
+                class="rounded-xl bg-[#453A65] px-5 py-3"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="rounded-xl bg-[#4090B3] px-6 py-3 font-semibold hover:brightness-110"
+            >
+                Save Changes
             </button>
 
         </div>
@@ -226,18 +281,15 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
-    const storageKey = 'cosmos_tasks_v1';
-
     let tasks = [];
 
-    try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        tasks = Array.isArray(stored) ? stored : [];
-    } catch (error) {
-        tasks = [];
-    }
-
     let selectedList = null;
+
+    let selectedListId = null;
+
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        .getAttribute('content');
 
     const taskSection = document.getElementById('taskSection');
     const taskContainer = document.getElementById('taskContainer');
@@ -245,15 +297,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const taskForm = document.getElementById('taskForm');
     const closeTaskSectionBtn = document.getElementById('closeTaskSectionBtn');
 
+    // Update the pending task count on a task list card
+function updatePendingTaskCount(listId) {
+
+    const counter = document.querySelector(
+        `.pending-task-count[data-list-id="${listId}"]`
+    );
+
+    if (!counter) return;
+
+    const pendingCount = tasks.filter(task =>
+        task.listId === String(listId) &&
+        task.status === 'pending'
+    ).length;
+
+    counter.textContent = pendingCount;
+}
+
     // Close task list popup
     closeTaskSectionBtn.addEventListener('click', () => {
         taskSection.classList.add('hidden');
         taskSection.classList.remove('flex');
     });
-    
-    function saveTasks() {
-        localStorage.setItem(storageKey, JSON.stringify(tasks));
-    }
 
     function openModal(id) {
         const modal = document.getElementById(id);
@@ -275,21 +340,132 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Select a task list
-    document.querySelectorAll('.task-list-trigger').forEach(button => {
+    // Open Rename Task List modal
+    document.querySelectorAll('.edit-task-list').forEach(button => {
+
         button.addEventListener('click', () => {
 
-            selectedList = button.dataset.list;
+            const listId = button.dataset.listId;
+            const listTitle = button.dataset.listTitle;
 
-            document.getElementById('selectedListTitle').textContent =
-                selectedList;
+            // Fill in the current task list title
+            document.getElementById('rename_list_title').value = listTitle;
 
-            taskSection.classList.remove('hidden');
-            taskSection.classList.add('flex');
+            // Set the form URL for this specific task list
+            document.getElementById('renameTaskListForm').action =
+                `/task-lists/${listId}`;
+
+            // Open the rename modal
+            openModal('renameTaskListModal');
+
+        });
+
+    });
+    
+// Delete a task list
+document.querySelectorAll('.delete-task-list').forEach(button => {
+
+    button.addEventListener('click', async () => {
+
+        const listId = button.dataset.listId;
+        const listTitle = button.dataset.listTitle;
+
+        // Ask for confirmation before deleting
+        const confirmed = confirm(
+            `Are you sure you want to delete "${listTitle}"? This will also delete all tasks inside it.`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/task-lists/${listId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to delete task list.');
+            }
+
+            // Refresh the page to update the task list
+            window.location.reload();
+
+            // Show success message if task list is deleted successfully
+            alert('Task list deleted successfully!');
+
+        } catch (error) {
+            console.error(error);
+            alert('Something went wrong. Please try again.');
+        }
+
+    });
+
+});
+    
+// Select a task list and retrieve its tasks from the database
+document.querySelectorAll('.task-list-trigger').forEach(button => {
+    button.addEventListener('click', async () => {
+
+        selectedList = button.dataset.list;
+        selectedListId = button.dataset.listId;
+
+        document.getElementById('selectedListTitle').textContent =
+            selectedList;
+
+        taskSection.classList.remove('hidden');
+        taskSection.classList.add('flex');
+
+        try {
+
+            // Request tasks from Laravel
+            const response = await fetch(
+                `/task-lists/${selectedListId}/tasks`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Unable to load tasks.');
+            }
+
+            // Remove previously loaded tasks for this list
+            tasks = tasks.filter(
+                task => task.listId !== String(selectedListId)
+            );
+
+            // Add the tasks retrieved from MySQL
+            result.tasks.forEach(task => {
+                tasks.push({
+                    id: String(task.id),
+                    listId: String(selectedListId),
+                    list: selectedList,
+                    title: task.title,
+                    description: task.description || '',
+                    dueDate: task.dueDate || '',
+                    status: task.status,
+                });
+            });
 
             renderTasks();
-        });
+
+        } catch (error) {
+            console.error('Task retrieval error:', error);
+            alert(error.message || 'Unable to load tasks. Please try again.');
+        }
+
     });
+});
 
     // Open create task modal
     document.getElementById('addTaskBtn').addEventListener('click', () => {
@@ -301,52 +477,114 @@ document.addEventListener('DOMContentLoaded', () => {
         openModal('taskFormModal');
     });
 
-    // Create or update a task
-    taskForm.addEventListener('submit', event => {
+// Send task updates to Laravel
+async function updateTaskInDatabase(taskId, changes) {
 
-        event.preventDefault();
+    const response = await fetch(
+        `/task-lists/${selectedListId}/tasks/${taskId}`,
+        {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify(changes),
+        }
+    );
 
-        if (!selectedList) return;
+    const result = await response.json();
 
-        const id = document.getElementById('editingTaskId').value;
+    if (!response.ok) {
+        throw new Error(result.message || 'Unable to update task.');
+    }
 
-        const title = document.getElementById('taskTitle').value.trim();
-        const description = document.getElementById('taskDescription').value.trim();
-        const dueDate = document.getElementById('taskDueDate').value;
+    return result.task;
+}
 
-        if (!title) return;
+// Create or update a task
+taskForm.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    if (!selectedListId) return;
+
+    const id = document.getElementById('editingTaskId').value;
+
+    const title = document.getElementById('taskTitle').value.trim();
+    const description = document.getElementById('taskDescription').value.trim();
+    const dueDate = document.getElementById('taskDueDate').value;
+
+    if (!title) return;
+
+    try {
 
         if (id) {
 
-            // Edit existing task
-            const task = tasks.find(task => task.id === id);
+            // EDIT an existing task in the database
+            const updatedTask = await updateTaskInDatabase(id, {
+                task_name: title,
+                description: description,
+                due_date: dueDate || null,
+            });
+
+            // Update the task in the current display
+            const task = tasks.find(task => task.id === String(id));
 
             if (task) {
-                task.title = title;
-                task.description = description;
-                task.dueDate = dueDate;
+                task.title = updatedTask.title;
+                task.description = updatedTask.description || '';
+                task.dueDate = updatedTask.dueDate || '';
+                task.status = updatedTask.status;
             }
 
         } else {
 
-            // Create new task
+            // CREATE a new task in the database
+            const response = await fetch(`/task-lists/${selectedListId}/tasks`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    task_name: title,
+                    description: description,
+                    due_date: dueDate || null,
+                }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Unable to create task.');
+            }
+
             tasks.push({
-                id: crypto.randomUUID(),
+                id: String(result.task.id),
+                listId: String(selectedListId),
                 list: selectedList,
-                title: title,
-                description: description,
-                dueDate: dueDate,
-                status: 'pending'
+                title: result.task.title,
+                description: result.task.description || '',
+                dueDate: result.task.dueDate || '',
+                status: result.task.status,
             });
 
         }
 
-        saveTasks();
         renderTasks();
+        updatePendingTaskCount(selectedListId);
+
         closeModal('taskFormModal');
         taskForm.reset();
 
-    });
+    } catch (error) {
+        console.error('Task save error:', error);
+        alert(error.message || 'Something went wrong. Please try again.');
+    }
+
+});
 
     // Render all tasks belonging to selected list
     function renderTasks() {
@@ -354,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
         taskContainer.innerHTML = '';
 
         const filteredTasks = tasks.filter(
-            task => task.list === selectedList
+            task => task.listId === String(selectedListId)
         );
 
         emptyMessage.classList.toggle(
@@ -377,11 +615,34 @@ document.addEventListener('DOMContentLoaded', () => {
             checkbox.checked = task.status === 'completed';
             checkbox.className = 'mt-1 h-5 w-5 shrink-0 accent-[#8ECECE]';
 
-            checkbox.addEventListener('change', () => {
-                task.status = checkbox.checked ? 'completed' : 'pending';
-                saveTasks();
-                renderTasks();
-            });
+            checkbox.addEventListener('change', async () => {
+
+    const newStatus = checkbox.checked ? 'Completed' : 'Pending';
+
+    try {
+
+        // Update task status in the database
+        const updatedTask = await updateTaskInDatabase(task.id, {
+            status: newStatus,
+        });
+
+        task.status = updatedTask.status;
+
+        renderTasks();
+        updatePendingTaskCount(selectedListId);
+
+    } catch (error) {
+
+        console.error('Task status update error:', error);
+
+        // Restore checkbox if the update fails
+        checkbox.checked = task.status === 'completed';
+
+        alert(error.message || 'Unable to update task status.');
+
+    }
+
+});
 
             const details = document.createElement('div');
             details.className = 'min-w-0 space-y-1';
@@ -443,18 +704,48 @@ document.addEventListener('DOMContentLoaded', () => {
             deleteButton.textContent = 'Delete';
             deleteButton.className =
                 'rounded-lg bg-red-700 px-4 py-2 text-sm';
+            
+deleteButton.addEventListener('click', async () => {
 
-            deleteButton.addEventListener('click', () => {
+    if (!confirm('Are you sure you want to delete this task?')) {
+        return;
+    }
 
-                if (!confirm('Are you sure you want to delete this task?')) {
-                    return;
-                }
+    try {
 
-                tasks = tasks.filter(item => item.id !== task.id);
+        // Send DELETE request to Laravel
+        const response = await fetch(
+            `/task-lists/${selectedListId}/tasks/${task.id}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+            }
+        );
 
-                saveTasks();
-                renderTasks();
-            });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Unable to delete task.');
+        }
+
+        // Remove the deleted task from the current display
+        tasks = tasks.filter(item => item.id !== task.id);
+
+        renderTasks();
+        updatePendingTaskCount(selectedListId);
+
+    } catch (error) {
+
+        console.error('Task deletion error:', error);
+
+        alert(error.message || 'Unable to delete task. Please try again.');
+
+    }
+
+});
 
             actions.append(editButton, deleteButton);
             card.append(left, actions);

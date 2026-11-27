@@ -19,11 +19,13 @@ class Task extends Model
     'description',
     'due_date',
     'status',
-    'completed_at'
+    'created_at',
+    'completed_at',
     ];
 
     protected $casts = [
         'due_date' => 'date',
+        'created_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
 
