@@ -12,6 +12,7 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 });
 
+
 // Rename a task list
 Route::patch('/task-lists/{taskListId}', [TaskController::class, 'updateTaskList'])
     ->middleware('auth')
@@ -34,7 +35,7 @@ Route::post('/tasks', [TaskController::class, 'store'])
 Route::post('/task-lists/{taskListId}/tasks', [TaskController::class, 'storeTask'])
     ->middleware('auth')
     ->name('tasks.items.store');
-    
+
 // Retrieve tasks belonging to a task list
 Route::get('/task-lists/{taskListId}/tasks', [TaskController::class, 'getTasks'])
     ->middleware('auth')
@@ -49,7 +50,7 @@ Route::patch('/task-lists/{taskListId}/tasks/{taskId}', [TaskController::class, 
 Route::delete('/task-lists/{taskListId}/tasks/{taskId}', [TaskController::class, 'deleteTask'])
     ->middleware('auth')
     ->name('tasks.items.destroy');
-
+    
 Route::get('/sessions', function () {
     return view('sessions');
 })->name('sessions');
