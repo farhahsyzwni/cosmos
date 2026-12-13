@@ -68,7 +68,7 @@
                     <input type="number" id="focus-duration" value="{{ $activeSession ? $session->focus_duration : 25 }}" min="1"
                         class="mt-2 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2"
                     >
-                </div> 
+                </div>
 
                 <div>
                     <label class="text-sm font-medium">
@@ -113,11 +113,11 @@
                         {{ $activeSession ? $session->session_title : 'Start a Session' }}
                     </h3>
                 </div>
-                
+
 
                 <!-- Timer -->
                 <div class="py-16 text-center">
-                    
+
                     <div id="phase-label" class="mt-2 text-lg font-medium text-white">
                         Focus
                     </div>
@@ -127,12 +127,12 @@
                     </div>
 
                     @if (!$activeSession)
-                        <button type = "button" id="open-create-session" 
+                        <button type = "button" id="open-create-session"
                             class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold animate-pulse text-white hover:bg-violet-700">
                             Start Session
                         </button>
                     @else
-                        <button type = "button" 
+                        <button type = "button"
                             id="start-session"
                             class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold text-white hover:bg-violet-700">
                             Start Session
@@ -144,7 +144,7 @@
                         >
                             @csrf
 
-                            <button type = "button" 
+                            <button type = "button"
                                 id="end-session"
                                 class = "mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
                                 End Session
@@ -154,9 +154,9 @@
                 </div>
 
                 <!-- Sessions Tools -->
-                
+
                 <!-- Chat -->
-                
+
                 <button type="button" id="chat-toggle"
                     class="absolute left-8 top-8 z-10 text-white transition-opacity hover:opacity-70"
                     aria-label="Open Chat"
@@ -181,7 +181,7 @@
 
                     @if ($activeSession && auth()->check())
 
-                        <button type = "button" id="generate-link" 
+                        <button type = "button" id="generate-link"
                             class = "rounded-xl border border-gray-300/20 px-6 py-1 font-medium text-white hover:bg-teal-400/60">
                             Generate Shareable Link
                         </button>
@@ -196,7 +196,7 @@
                                     Copy
                                 </button>
                             </div>
-                            
+
                             <p id="copy-message" class="mt-2 hidden text-sm text-green-300">Link copied!</p>
                         </div>
                     @endif
@@ -218,7 +218,7 @@
                                     </div>
 
                                     <span class="text-xs text-white">
-                                        {{ $session->host->username }} 
+                                        {{ $session->host->username }}
                                         <span class="opacity-60">(Host)</span>
                                     </span>
                                 </div>
@@ -252,7 +252,7 @@
                     </div>
 
                 </div>
-                
+
             </section>
         </div>
     </main>
@@ -339,7 +339,7 @@
                 </button>
             </div>
         </div>
-    </div> 
+    </div>
 
     <script>
         const createSessionModal = document.getElementById('create-session-modal');
@@ -355,7 +355,7 @@
 
         if (closeCreateSession && createSessionModal) {
             closeCreateSession.addEventListener('click', () => {
-                createSessionModal.classList.add('hidden');   
+                createSessionModal.classList.add('hidden');
                 createSessionModal.classList.remove('flex');
             });
         }
@@ -392,10 +392,16 @@
             });
         }
 
+        // Focus Cycle Recording
+        const focusCycleUrl = @json(
+            isset($session) && auth()->check()
+                ? route('sessions.focus-cycles.store', $session->session_token)
+                : null
+        );
+
         // Pomodoro Timer Logic
         const timerDisplay = document.getElementById('timer');
         const startButton = document.getElementById('start-session');
-
 
         const focusInput = document.getElementById('focus-duration');
         const shortBreakInput = document.getElementById('short-break');
@@ -403,6 +409,7 @@
         const autoStartNextInput = document.getElementById('auto-start-next');
 
         let focusDuration = Number(focusInput.value);
+        let activeFocusDuration = focusDuration;
         let shortBreakDuration = Number(shortBreakInput.value);
         let longBreakDuration = Number(longBreakInput.value);
         let autoStartNext = autoStartNextInput.checked;
@@ -412,11 +419,13 @@
 
             if (value >= 1) {
                 focusDuration = value;
+
                 if (currentPhase === 'focus' && !isRunning) {
+                    activeFocusDuration = focusDuration;
                     remainingSeconds = focusDuration * 60;
                     updateTimerDisplay();
                 }
-            } 
+            }
         });
 
         shortBreakInput.addEventListener('change', () => {
@@ -428,7 +437,7 @@
                     remainingSeconds = shortBreakDuration * 60;
                     updateTimerDisplay();
                 }
-            } 
+            }
         });
 
         longBreakInput.addEventListener('change', () => {
@@ -440,7 +449,7 @@
                     remainingSeconds = longBreakDuration * 60;
                     updateTimerDisplay();
                 }
-            } 
+            }
         });
 
         autoStartNextInput.addEventListener('change', () => {
@@ -455,6 +464,56 @@
         let remainingSeconds = focusDuration * 60;
 
         let completedFocusSessions = 0;
+
+        let pendingCycleToken = null;
+
+        async function recordFocusCycle(duration) {
+            // Guest sessions are not stored in the database
+            if (!focusCycleUrl) return true;
+
+            const csrfToken = document.querySelector(
+                'meta[name="csrf-token"]'
+            ).content;
+
+            // Reuse the token if this cycle is being retried
+            if (!pendingCycleToken) {
+                pendingCycleToken = crypto.randomUUID();
+            }
+
+            try {
+                const response = await fetch(focusCycleUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        focus_duration: duration,
+                        cycle_token: pendingCycleToken,
+                    }),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to record focus cycle.');
+                }
+
+            const data = await response.json();
+
+            console.log(data.message);
+
+            // Clear the token only after successful confirmation
+            pendingCycleToken = null;
+
+            return true;
+
+            } catch (error) {
+                console.error('Focus cycle recording error:', error);
+                alert('Your focus cycle could not be saved. Please try again.');
+
+                return false;
+            }
+        }
 
         function updateTimerDisplay() {
             const minutes = Math.floor(remainingSeconds / 60);
@@ -490,40 +549,52 @@
                 }
             } else {
                 currentPhase = 'focus';
+                activeFocusDuration = focusDuration;
                 remainingSeconds = focusDuration * 60;
             }
-
             updateTimerDisplay();
             updatePhaseDisplay();
         }
 
         function startTimer() {
             if (isRunning) return;
-                isRunning = true;
-                startButton.textContent = 'Pause';
 
-                timerInterval = setInterval(() => {
-                    if (remainingSeconds > 0) {
-                        remainingSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                        isRunning = false;
-                        
-                        setNextPhase();
+            isRunning = true;
+            startButton.textContent = 'Pause';
 
-                        if (autoStartNext) {
-                            startTimer();
-                        } else {
-                            if (currentPhase === 'focus') {
-                                startButton.textContent = 'Start Focus';
-                            } else {
-                                startButton.textContent = 'Start Break';
-                            }
+            timerInterval = setInterval(async () => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    isRunning = false;
+
+                    // Save only when a focus cycle is completed
+                    if (currentPhase === 'focus') {
+                        const saved = await recordFocusCycle(activeFocusDuration);
+                        // Stay at zero if saving fails, so the user can retry
+                        if (!saved) {
+                            startButton.textContent = 'Retry Save';
+                        return;
                         }
                     }
-                }, 1000);
+
+                    // Move to the next phase after successful recording
+                    setNextPhase();
+
+                    if (autoStartNext) {
+                        startTimer();
+                } else {
+                        if (currentPhase === 'focus') {
+                            startButton.textContent = 'Start Focus';
+                        } else {
+                            startButton.textContent = 'Start Break';
+                        }
+                    }
+                }
+            }, 1000);
         }
 
         function pauseTimer() {

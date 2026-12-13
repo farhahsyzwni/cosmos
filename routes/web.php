@@ -3,6 +3,7 @@
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,9 +11,13 @@ Route::get('/', function () {
 });
 
 // Dashboard
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware('auth')->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('dashboard');
+
+Route::get('/dashboard/focus-activity', [DashboardController::class, 'focusActivity'])
+    ->middleware('auth')
+    ->name('dashboard.focus-activity');
 
 // Rename a task list
 Route::patch('/task-lists/{taskListId}', [TaskController::class, 'updateTaskList'])
@@ -68,6 +73,10 @@ Route::post('/sessions/guest/clear', function (Illuminate\Http\Request $request)
 
 Route::post('/sessions/{session_token}/end', [SessionController::class, 'end'])
     ->name('sessions.end');
+
+Route::post('/sessions/{session_token}/focus-cycles', [SessionController::class, 'recordFocusCycle'])
+    ->middleware('auth')
+    ->name('sessions.focus-cycles.store');
 
 // Authentication routes
 Route::get('/login', [AuthController::class, 'showLogin'])

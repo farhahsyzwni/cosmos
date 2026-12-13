@@ -48,4 +48,9 @@ class Session extends Model
     {
         return $this->hasMany(Chat::class, 'session_id', 'session_id');
     }    
+
+    public function focusCycles(): HasMany
+    {
+        return $this->hasMany(FocusCycle::class, 'session_id', 'session_id');
+    }
 }
