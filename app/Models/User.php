@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->hasMany(Chat::class, 'user_id', 'user_id');
     }
 
+    public function focusCycles(): HasMany
+    {
+        return $this->hasMany(FocusCycle::class, 'user_id', 'user_id');
+    }
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
