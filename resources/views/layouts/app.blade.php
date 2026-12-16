@@ -12,7 +12,7 @@
 
 <body class="min-h-screen bg-cosmos-bg text-cosmos-text">
 
-    <nav class="flex items-center justify-between px-8 py-5">
+    <nav class="flex items-center justify-between border-b border-cosmos-aqua/20 bg-cosmos-bg px-8 py-3">
 
         <!-- Logo -->
         <div class="flex items-center gap-3">

@@ -14,25 +14,21 @@
 
             <div>
                 <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-[#8ECECE]">
-                    Your Cosmos Dashboard
+                    Welcome to Your Personalized Cosmos Dashboard
                 </p>
 
                 <h1 class="text-3xl font-bold text-white">
-                    Welcome back!
+                    Hello, {{ auth()->user()->username }}!
                 </h1>
 
-                <p class="mt-2 text-lg text-white">
-                    Good evening, {{ auth()->user()->username }}.
-                </p>
-
                 <p class="mt-1 text-sm text-cosmos-muted">
-                    Ready to make today count?
+                    Take a moment to review your productivity stats and pending tasks. Let's make today productive!
                 </p>
             </div>
 
             {{-- Decorative Icon --}}
             <div class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#593B9F]">
-                <i class="fa-solid fa-sparkles text-2xl text-[#8ECECE]"></i>
+                <i class="fa-solid fa-face-smile-beam fa-2xl"></i>
             </div>
 
         </div>
@@ -54,7 +50,7 @@
             </div>
 
             <a href="{{ route('sessions') }}"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#593B9F] px-6 py-3 font-semibold text-white transition hover:bg-[#704DBB]">
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 font-semibold text-white transition hover:brightness-110">
 
                 <i class="fa-solid fa-hourglass-start"></i>
                 Start Focus Session
@@ -76,7 +72,7 @@
             </p>
         </div>
 
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {{-- Current Streak --}}
             <x-ui.card padding="p-5">
 
@@ -160,6 +156,33 @@
                 </p>
             </x-ui.card>
 
+            {{-- Tasks Completed --}}
+            <x-ui.card padding="p-5">
+
+                <div class="flex items-center justify-between">
+
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-400/10">
+                        <i class="fa-solid fa-list-check text-xl text-green-400"></i>
+                    </div>
+
+                    <span class="text-xs font-semibold text-cosmos-muted">
+                        04
+                    </span>
+
+                </div>
+
+                <p class="mt-5 text-3xl font-bold text-white">
+                    {{ $tasksCompleted }}
+                </p>
+
+                <h3 class="mt-1 font-semibold text-white">
+                    Completed Tasks
+                </h3>
+
+                <p class="mt-1 text-sm text-cosmos-muted">
+                    Tasks successfully completed
+                </p>
+            </x-ui.card>
         </div>
     </div>
 
@@ -307,7 +330,6 @@
                 </h2>
 
                 <p class="mt-1 flex items-center gap-1.5 text-xs text-cosmos-accent">
-                    <i class="fa-solid fa-arrow-pointer"></i>
                     Select a date to view your focus activity.
                 </p>
             </div>
@@ -680,19 +702,26 @@
     </div>
 
     {{-- Pending Tasks --}}
-    <div>
+    <div class="mt-8">
+
+         <div class="mb-4">
+            <h2 class="text-xl font-bold text-white">
+                Pending Tasks
+            </h2>
+
+            <p class="mt-1 text-sm text-cosmos-muted">
+                Keep track of what's left to accomplish.
+            </p>
+        </div>
+
         <x-ui.card class="mt-6" padding="p-6">
 
             {{-- Section Header --}}
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 class="text-lg font-bold text-white">
-                        Pending Tasks
+                    <h2 class="text-xl font-bold text-white">
+                        {{ $taskLists->sum('pending_tasks') }} Tasks Pending
                     </h2>
-
-                    <p class="mt-1 text-sm text-cosmos-muted">
-                        Keep track of what's left to accomplish.
-                    </p>
                 </div>
 
                 <a href="{{ route('tasks.index') }}"
@@ -700,11 +729,6 @@
                     View All Tasks →
                 </a>
             </div>
-
-            {{-- Total Pending Tasks --}}
-            <p class="mt-5 text-2xl font-bold text-white">
-                {{ $taskLists->sum('pending_tasks') }} Tasks
-            </p>
 
             {{-- Task Lists --}}
             <div class="mt-5 space-y-4">

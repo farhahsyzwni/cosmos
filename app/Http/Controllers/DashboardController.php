@@ -27,6 +27,17 @@ class DashboardController extends Controller
             ->focusCycles()
             ->count();
 
+        // Count all completed tasks belonging to the user's task lists
+        $tasksCompleted = auth()->user()
+            ->taskLists()
+            ->withCount([
+                'tasks as completed_tasks' => function ($query) {
+                    $query->where('status', 'Completed');
+                }
+            ])
+            ->get()
+            ->sum('completed_tasks');
+
         // Get the start and end dates of the current week
         $weekStart = Carbon::now($timezone)->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
@@ -149,6 +160,7 @@ class DashboardController extends Controller
             'focusHours',
             'focusMinutes',
             'completedSessions',
+            'tasksCompleted',
             'currentStreak',
             'weeklyFocusData',
             'weeklyHours',
@@ -159,6 +171,7 @@ class DashboardController extends Controller
             'taskLists',
             'timezone'
         ));
+
     }
     
     public function focusActivity(Request $request): JsonResponse

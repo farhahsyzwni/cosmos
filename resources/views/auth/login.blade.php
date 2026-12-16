@@ -8,7 +8,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js',])
     </head>
 
-    <body class="bg-cosmos-deep flex items-center justify-center min-h-screen px-6">
+    <body class="bg-cosmos-bg flex items-center justify-center min-h-screen px-6">
 
         <div class="w-full max-w-md">
             
