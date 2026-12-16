@@ -4,30 +4,81 @@
 
 @section('content')
 
-<section class="min-h-[calc(100vh-70px)] bg-[#160F2C] px-3 py-[75px] text-white sm:px-5">
+<section class="min-h-[calc(100vh-60px)] px-6 py-8 text-white lg:px-10">
 
-    <div class="mx-auto min-h-[620px] max-w-[1400px] rounded-[20px] bg-[#302851] px-5 pb-12 pt-6 sm:px-8 lg:px-12">
+    <div class="mx-auto w-full px-0 pb-12 pt-2">
 
-        {{-- Page heading --}}
-        <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        {{-- Page heading container --}}
+        <div class="mb-8 rounded-[14px] bg-[#302851] px-6 py-7 sm:px-8 lg:px-10">
 
-            {{-- Heading and subtitle --}}
-            <div>
-                <h1 class="font-sans text-3xl font-extrabold uppercase tracking-wide sm:text-[34px]">
-                    {{ auth()->user()->username }}'s Task List
-                </h1>
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
-                <p class="mt-2 text-sm text-[#D9D4E8]">
-                    Organise your tasks, keep track of your progress, and make every moment count.
+                {{-- Heading and subtitle --}}
+                <div>
+                    <h1 class="font-sans text-3xl font-bold tracking-normal sm:text-[34px]">
+                        {{ auth()->user()->username }}'s Tasks
+                    </h1>
+
+                    <p class="mt-2 text-sm text-[#D9D4E8]">
+                        Organise your tasks, keep track of your progress, and make every moment count.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="addTaskListBtn"
+                    class="rounded-xl bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 font-semibold text-white transition hover:brightness-110">
+                    + Add Task List
+                </button>
+            </div>
+                {{-- Divider and tagline --}}
+                <div class="mt-7 border-t border-white/10 pt-5">
+
+                <p class="text-xs font-semibold tracking-[0.18em] text-[#8ECECE]">
+                    YOUR TASK LISTS, ALL IN ONE PLACE
                 </p>
             </div>
-
-            {{-- Add Task List button --}}
-            <x-ui.button type="button" variant="primary" id="addTaskListBtn">
-                + Add Task List
-            </x-ui.button>
         </div>
-        
+
+    {{-- Task Lists Container --}}
+    <div class="rounded-xl bg-[#302851] px-5 py-7 sm:px-8 lg:px-10">
+
+        {{-- Task Lists Header and Search --}}
+        <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+        {{-- Section Title --}}
+        <h2 class="text-2xl font-bold text-white">
+            Your Task Lists
+        </h2>
+
+        {{-- Search Task Lists --}}
+        <div class="mb-2 flex justify-end">
+            <div class="flex max-w-md items-center gap-3 rounded-xl border border-white/10 bg-[#1A0E32] px-4 py-3 focus-within:border-[#8ECECE]">
+
+                <i class="fa-solid fa-magnifying-glass text-[#8ECECE]"></i>
+
+                <input
+                    type="text"
+                    id="taskListSearch"
+                    placeholder="Search your task lists..."
+                    class="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#D9D4E8]"
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="clearTaskListSearch"
+                    class="hidden text-[#D9D4E8] transition hover:text-[#8ECECE]"
+                    aria-label="Clear search"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+        </div>
+        </div>
+
+
         {{-- Existing task list cards --}}
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -52,9 +103,13 @@
                 </p>
 
             @endforelse
+        </div>
 
+            <p id="taskListSearchEmpty" class="hidden py-8 text-center text-[#D9D4E8]">
+                No task lists found. Try another search!
+            </p>
     </div>
-    
+
 {{-- Individual Tasks Modal --}}
 <div
     id="taskSection"
@@ -80,7 +135,7 @@
                 <button
                     id="addTaskBtn"
                     type="button"
-                    class="rounded-xl bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 font-semibold hover:brightness-110"
+                    class="rounded-xl bg-[#4090B3] px-6 py-3 font-semibold hover:brightness-110"
                 >
                     + Add Task
                 </button>
@@ -187,7 +242,7 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-3">
- 
+
             <button
                 type="button"
                 data-close-modal="renameTaskListModal"
@@ -362,7 +417,7 @@ function updatePendingTaskCount(listId) {
         });
 
     });
-    
+
 // Delete a task list
 document.querySelectorAll('.delete-task-list').forEach(button => {
 
@@ -407,7 +462,7 @@ document.querySelectorAll('.delete-task-list').forEach(button => {
     });
 
 });
-    
+
 // Select a task list and retrieve its tasks from the database
 document.querySelectorAll('.task-list-trigger').forEach(button => {
     button.addEventListener('click', async () => {
@@ -687,7 +742,7 @@ taskForm.addEventListener('submit', async event => {
             editButton.type = 'button';
             editButton.textContent = 'Edit';
             editButton.className =
-                'rounded-lg bg-[#4090B3] px-4 py-2 text-sm';
+                'rounded-lg bg-[#2c7696] px-4 py-2 text-sm';
 
             editButton.addEventListener('click', () => {
 
@@ -705,7 +760,7 @@ taskForm.addEventListener('submit', async event => {
             deleteButton.textContent = 'Delete';
             deleteButton.className =
                 'rounded-lg bg-red-700 px-4 py-2 text-sm';
-            
+
 deleteButton.addEventListener('click', async () => {
 
     if (!confirm('Are you sure you want to delete this task?')) {
@@ -754,6 +809,44 @@ deleteButton.addEventListener('click', async () => {
 
         });
     }
+
+    // Search task lists by name
+        const taskListSearch = document.getElementById('taskListSearch');
+        const clearTaskListSearch = document.getElementById('clearTaskListSearch');
+        const noTaskListResults = document.getElementById('noTaskListResults');
+
+        if (taskListSearch) {
+
+            function filterTaskLists() {
+                const searchTerm = taskListSearch.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                document.querySelectorAll('.task-list-trigger').forEach(button => {
+                    const listName = button.dataset.list.toLowerCase();
+                    const card = button.closest('article');
+                    const matches = listName.includes(searchTerm);
+
+                    card.classList.toggle('hidden', !matches);
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
+
+                noTaskListResults?.classList.toggle('hidden', visibleCount > 0);
+
+                // Show X only when the search field contains text
+                clearTaskListSearch?.classList.toggle('hidden', searchTerm.length === 0);
+            }
+
+            taskListSearch.addEventListener('input', filterTaskLists);
+
+            clearTaskListSearch?.addEventListener('click', () => {
+                taskListSearch.value = '';
+                filterTaskLists();
+                taskListSearch.focus();
+            });
+        }
 
         // Open create task list modal
         document.getElementById('addTaskListBtn').addEventListener('click', () => {
