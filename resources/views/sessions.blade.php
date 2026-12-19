@@ -13,7 +13,8 @@
 
         <!-- Chat Side Panel -->
         <aside id="chat-panel"
-            class="fixed left-0 top-0 z-40 h-full w-80 -translate-x-full bg-cosmos-bg shadow-xl transition-transform duration-300"
+            class="fixed left-0 top-0 z-40 h-full w-80 max-w-[85vw] -translate-x-full 
+                bg-cosmos-bg shadow-xl transition-transform duration-300"
         >
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
                 <h2 class="font-semibold">
@@ -28,17 +29,21 @@
             <div class="flex h-[calc(100%-65px)] flex-col">
 
                 <!-- Messages -->
-                <div class="flex-1 overflow-y-auto p-5">
-                    <p class="text-sm opacity-60">
+                <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto p-5">
+                    <p class="text-sm opacity-60" id="chat-empty">
                         No messages yet.
                     </p>
                 </div>
 
                 <!-- Message Input -->
                 <div class="border-t border-white/10 p-4">
-                    <form class="flex gap-2">
-                        <input type="text" placeholder="Type a message..." class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none">
-                        <button type="submit" class="rounded-xl bg-cosmos-purple px-4 py-2 text-white text-sm font-semibold">
+                    <form id="chat-form" class="flex gap-2">
+                        @csrf
+
+                        <input id="chat-message-input" type="text" name="message-text" placeholder="Type a message..." 
+                                maxlength="1000" autocomplete="off" required class="min-w-0 flex-1 rounded-xl 
+                                border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none">
+                        <button type="submit" id="chat-send"class="rounded-xl bg-cosmos-purple px-4 py-2 text-white text-sm font-semibold hover:opacity-90">
                             Send
                         </button>
                     </form>
@@ -96,6 +101,40 @@
                 </label>
 
             </div>
+            
+        <div class="space-y-5 p-5">
+            <h3 class="text-sm font-semibold">
+                Pomodoro Technique
+            </h3>
+
+            <p class="text-sm leading-relaxed">
+                The Pomodoro Technique is a time management method that
+                divides study activities into structured time intervals,
+                followed by short breaks. It helps users maintain
+                concentration, manage their study time effectively and
+                avoid prolonged periods of continuous work.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs text-purple-700">
+                <span class="flex items-center gap-1">
+                    <i class="fa-solid fa-book-open"></i>
+                    Focus
+                </span>
+                <i class="fa-solid fa-arrow-right "></i>
+                <span class="flex items-center gap-1">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    Short Break
+                </span>
+                <i class="fa-solid fa-repeat"></i>
+            </div>
+
+            <p class="text-xs ">
+                Customise the focus and break durations to suit your preferences.
+            </p>
+        </div>
+
+
+
         </aside>
 
         <div class="mx-auto">
@@ -206,7 +245,7 @@
                         In This Session:
                     </p>
 
-                    <div class="flex flex-wrap justify-center gap-6 mt-4">
+                    <div id="session-participants" class="flex flex-wrap justify-center gap-6 mt-4">
 
                         @if ($activeSession)
 
@@ -368,6 +407,10 @@
         if (chatToggle && chatPanel) {
             chatToggle.addEventListener('click', () => {
                 chatPanel.classList.toggle('-translate-x-full');
+                
+                if (!chatPanel.classList.contains('-translate-x-full')) {
+                    loadChatMessages();
+                }
             });
         }
         if (chatClose && chatPanel) {
@@ -375,6 +418,126 @@
                 chatPanel.classList.add('-translate-x-full');
             });
         }
+
+        //Chat functionality
+        const isSharedSession = @json($activeSession && isset($session->session_token));
+
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-message-input');
+
+        const chatIndexUrl = @json($activeSession && isset($session->session_token)
+                ? route('sessions.chat.index', $session->session_token): null);
+
+        const chatStoreUrl = @json($activeSession && isset($session->session_token)
+                ? route('sessions.chat.store', $session->session_token): null);
+
+        const currentUserId = @json(auth()->id());
+
+        let chatPollingInterval = null;
+
+        function displayChatMessages(messages) {
+            if (!chatMessages) return;
+
+            chatMessages.innerHTML = '';
+
+            if (messages.length === 0) {
+                chatMessages.innerHTML = '<p class="text-sm opacity-60">No messages yet.</p>';
+                return;
+            }
+            messages.forEach(message => {
+                const isMine = Number(message.user_id) === Number(currentUserId);
+
+                const messageWrapper = document.createElement('div');
+                messageWrapper.className = `flex ${isMine ? 'justify-end' : 'justify-start'}`;
+
+                const messageBubble = document.createElement('div');
+                messageBubble.className = `max-w-[85%] rounded-xl px-3 py-2 ${ isMine ? 'bg-cosmos-purple text-white' : 'bg-white/10'}`;
+
+                const sender = document.createElement('p');
+                sender.className = 'mb-1 text-xs font-semibold opacity-70';
+                sender.textContent = isMine ? 'You' : message.sender;
+
+                const text = document.createElement('p');
+                text.className = 'breal-words text-sm';
+                text.textContent = message.message_text;
+
+                const time = document.createElement('p');
+                time.className = 'mt-1 text-right text-[10px] opacity-60';
+                time.textContext = message.sent_at;
+
+                messageBubble.append(sender, text, time);
+                messageWrapper.appendChild(messageBubble);
+                chatMessages.appendChild(messageWrapper);
+            });
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function loadChatMessages() {
+            if (!isSharedSession || !chatIndexUrl) return;
+
+            try {
+                const response = await fetch(chatIndexUrl, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) throw new Error('Unable to load messages.');
+
+                const messages = await response.json();
+                displayChatMessages(messages);
+            } catch (error) {
+                console.error('Chat loading error:', error);
+            }
+        }
+
+        //Send message
+        if (chatForm) {
+            chatForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const message = chatInput.value.trim();
+
+                if (!message || !isSharedSession || !chatStoreUrl) return;
+
+                const sendButton = document.getElementById('chat-send');
+                sendButton.disabled = true;
+
+                try {
+                    const response = await fetch(chatStoreUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            message_text: message
+                        })
+                    });
+                    if (!response.ok) {
+                        throw new Error('Unable to send message.');
+                    }
+
+                    chatInput.value = '';
+                    await loadChatMessages();
+                } catch (error) {
+                    console.error('Chat sending error:', error);
+                    alert(error.message);
+                } finally {
+                    sendButton.disabled = false;
+                }
+            });
+        }
+
+        //Automatically refresh messages every 3 seconds
+        if (isSharedSession) {
+            loadChatMessages();
+            chatPollingInterval = setInterval(loadChatMessages, 3000);
+        }
+
 
         // Timer Settings Panel
         const settingsPanel = document.getElementById('settings-panel');
@@ -395,77 +558,52 @@
         // Pomodoro Timer Logic
         const timerDisplay = document.getElementById('timer');
         const startButton = document.getElementById('start-session');
-
+        const phaseLabel = document.getElementById('phase-label');
 
         const focusInput = document.getElementById('focus-duration');
         const shortBreakInput = document.getElementById('short-break');
         const longBreakInput = document.getElementById('long-break');
         const autoStartNextInput = document.getElementById('auto-start-next');
 
-        let focusDuration = Number(focusInput.value);
-        let shortBreakDuration = Number(shortBreakInput.value);
-        let longBreakDuration = Number(longBreakInput.value);
-        let autoStartNext = autoStartNextInput.checked;
+        //Determine the current session type
+        const isHost = @json($activeSession && isset($session->host_id) && auth()->check() && auth()->id() === $session->host_id);
 
-        focusInput.addEventListener('change', () => {
-            const value = Number(focusInput.value);
+        //Timer endpoints
+        const timerStateUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer', $session->session_token) : null);
+        const timerStartUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer.start', $session->session_token) : null);
+        const timerPauseUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer.pause', $session->session_token) : null);
+        const timerSettingsUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer.settings', $session->session_token) : null);
 
-            if (value >= 1) {
-                focusDuration = value;
-                if (currentPhase === 'focus' && !isRunning) {
-                    remainingSeconds = focusDuration * 60;
-                    updateTimerDisplay();
-                }
-            } 
-        });
+        const csrfToken = 
+            document.querySelector('meta[name="csrf-token"]')?.content || 
+            document.querySelector('input[name="_token"]')?.value;
 
-        shortBreakInput.addEventListener('change', () => {
-            const value = Number(shortBreakInput.value);
-
-            if (value >= 1) {
-                shortBreakDuration = value;
-                if (currentPhase === 'short-break' && !isRunning) {
-                    remainingSeconds = shortBreakDuration * 60;
-                    updateTimerDisplay();
-                }
-            } 
-        });
-
-        longBreakInput.addEventListener('change', () => {
-            const value = Number(longBreakInput.value);
-
-            if (value >= 1) {
-                longBreakDuration = value;
-                if (currentPhase === 'long-break' && !isRunning) {
-                    remainingSeconds = longBreakDuration * 60;
-                    updateTimerDisplay();
-                }
-            } 
-        });
-
-        autoStartNextInput.addEventListener('change', () => {
-            autoStartNext = autoStartNextInput.checked;
-        });
-
-
-        let timerInterval = null;
-        let isRunning = false;
+        let focusDuration = Number(focusInput?.value || 25);
+        let shortBreakDuration = Number(shortBreakInput?.value || 5);
+        let longBreakDuration = Number(longBreakInput?.value || 15);
+        let autoStartNext = autoStartNextInput?.checked || false;
 
         let currentPhase = 'focus';
         let remainingSeconds = focusDuration * 60;
-
         let completedFocusSessions = 0;
+        let isRunning = false;
+        let timerInterval = null;
+        let pollInterval = null;
+        let sharedTimerState = null;
 
+        let sharedCountdownInterval = null;
+        let sessionEnded = false;
+
+        //Display timer
         function updateTimerDisplay() {
+            if (!timerDisplay) return;
             const minutes = Math.floor(remainingSeconds / 60);
             const seconds = remainingSeconds % 60;
             timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
 
+        //Display current phase
         function updatePhaseDisplay() {
-            const phaseLabel = document.getElementById('phase-label');
-
-
             if (!phaseLabel) return;
 
             if (currentPhase === 'focus') {
@@ -477,7 +615,194 @@
             }
         }
 
-        function setNextPhase() {
+        //Update button and settings permissions
+        function updateControls() {
+            if (startButton) {
+                if (isSharedSession && !isHost) {
+                    startButton.disabled = true;
+                    startButton.textContent = 'Host Controls Timer';
+                } else {
+                    startButton.disabled = false;
+                    if (isRunning) {
+                        startButton.textContent = 'Pause';
+                    } else if(currentPhase === 'focus'){
+                        startButton.textContent =  'Start Focus';
+                    } else {
+                        startButton.textContent = 'Start Break';
+                    }
+                }
+            }
+
+            const settingsDisabled = (isSharedSession && !isHost) || (isSharedSession && isRunning);
+            [focusInput, shortBreakInput, longBreakInput, autoStartNextInput].forEach(input => {
+                if (input) {
+                    input.disabled = settingsDisabled;
+                }
+            });
+        }
+
+        //Apply server timer state
+        function applySharedTimerState(state) {
+            sharedTimerState = state;
+
+            currentPhase = state.phase;
+            isRunning = state.is_running;
+            completedFocusSessions = state.completed_focus_sessions;
+
+            focusDuration = Number(state.focus_duration);
+            shortBreakDuration = Number(state.short_break);
+            longBreakDuration = Number(state.long_break);
+            autoStartNext = state.auto_start_next;
+
+            //Update settings shown to participants
+            if (focusInput && document.activeElement !== focusInput) {
+                focusInput.value = focusDuration;
+            }
+            if (shortBreakInput && document.activeElement !== shortBreakInput) {
+                shortBreakInput.value = shortBreakDuration;
+            }
+            if (longBreakInput && document.activeElement !== longBreakInput) {
+                longBreakInput.value = longBreakDuration;
+            }
+            if (autoStartNextInput) {
+                autoStartNextInput.checked = autoStartNext;
+            }
+
+            //Calculate remaining time from the shared end timestamp
+            if (state.is_running && state.ends_at) {
+                remainingSeconds = Math.max(0, Math.ceil((new Date(state.ends_at).getTime() - Date.now()) / 1000));
+            } else {
+                remainingSeconds = Number(state.remaining_seconds);
+            }
+
+            updateTimerDisplay();
+            updatePhaseDisplay();
+            updateControls();
+            startSharedCountdown();
+        }
+
+        function startSharedCountdown() {
+            if (sharedCountdownInterval) {
+                clearInterval(sharedCountdownInterval);
+            }
+
+            sharedCountdownInterval = setInterval(() => {
+                if (!sharedTimerState?.is_running || !sharedTimerState.ends_at) {
+                    return;
+                }
+                remainingSeconds = Math.max(
+                    0, Math.ceil((new Date(sharedTimerState.ends_at).getTime() - Date.now()) / 1000)
+                );
+                updateTimerDisplay();
+            }, 200);
+        }
+
+        //Send request to Laravel
+        async function sendTimerRequest(url, method = 'POST', data = null) {
+            const response = await fetch(url, {
+                method,
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                credentials: 'same-origin',
+                body: data ? JSON.stringify(data) : null,
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Unable to update timer.');
+            }
+            return result;
+        }
+
+        //Retrieve shared timer state
+        async function fetchSharedTimerState() {
+            try {
+                const response = await fetch(timerStateUrl, {
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                });
+
+                if (!response.ok) {
+                    throw new Error('Unable to retrieve timer state.');
+                }
+
+                const state = await response.json();
+
+                if (state.participants) {
+                    updateSessionParticipants(state.participants);
+                }
+
+                //Check whether the host has ended the session
+                if (state.session_status === 'Ended') {
+                    if (sessionEnded) return;
+
+                    sessionEnded = true;
+
+                    clearInterval(sharedCountdownInterval);
+                    clearInterval(pollInterval);
+                    clearInterval(chatPollingInterval);
+
+                    alert(state.message || 'The host has ended this session.');
+
+                    window.location.href = '/sessions';
+                    return;
+                }
+                applySharedTimerState(state);
+            } catch (error) {
+                console.error('Timer synchronization error:', error);
+            }
+        }
+
+        //Host statrts or pauses the shared timer
+        async function toggleSharedTimer() {
+            if (!isHost || !sharedTimerState) return;
+
+            const url = sharedTimerState.is_running ? timerPauseUrl : timerStartUrl;
+            try {
+                const state = await sendTimerRequest(url);
+                applySharedTimerState(state);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        //Host updates shared timer settings
+        async function saveSharedSettings() {
+            if (!isHost || isRunning) return;
+
+            const settings = {
+                focus_duration: Number(focusInput.value),
+                short_break: Number(shortBreakInput.value),
+                long_break: Number(longBreakInput.value),
+                auto_start_next: autoStartNextInput.checked
+            };
+
+            if (
+                settings.focus_duration < 1 ||
+                settings.short_break < 1 ||
+                settings.long_break < 1
+            ) {
+                alert('All timer durations must be at least 1 minute.');
+                return;
+            }
+
+            try {
+                const state = await sendTimerRequest(timerSettingsUrl, 'POST', settings);
+                applySharedTimerState(state);
+            } catch (error) {
+                alert(error.message);
+                await fetchSharedTimerState();
+            }
+        }
+
+        //Guest solo timer:move to the next phase locally
+        function setNextLocalPhase() {
             if (currentPhase === 'focus') {
                 completedFocusSessions++;
 
@@ -495,56 +820,128 @@
 
             updateTimerDisplay();
             updatePhaseDisplay();
+
+            if (autoStartNext) {
+                startLocalTimer();
+            } else {
+                isRunning = false;
+                updateControls();
+            }
         }
 
-        function startTimer() {
+        // Guest solo timer: start
+        function startLocalTimer() {
             if (isRunning) return;
-                isRunning = true;
-                startButton.textContent = 'Pause';
 
-                timerInterval = setInterval(() => {
-                    if (remainingSeconds > 0) {
-                        remainingSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                        isRunning = false;
-                        
-                        setNextPhase();
+            isRunning = true;
+            updateControls();
 
-                        if (autoStartNext) {
-                            startTimer();
-                        } else {
-                            if (currentPhase === 'focus') {
-                                startButton.textContent = 'Start Focus';
-                            } else {
-                                startButton.textContent = 'Start Break';
-                            }
-                        }
-                    }
-                }, 1000);
+            timerInterval = setInterval(() => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    isRunning = false;
+
+                    setNextLocalPhase();
+                }
+            }, 1000);
         }
 
-        function pauseTimer() {
+        // Guest solo timer: pause
+        function pauseLocalTimer() {
             clearInterval(timerInterval);
             timerInterval = null;
             isRunning = false;
-            startButton.textContent = 'Resume';
+            updateControls();
         }
 
-        if (startButton) {
-            startButton.addEventListener('click', () => {
-                if (isRunning) {
-                    pauseTimer();
+        // Guest solo timer: update settings
+        function updateLocalSettings() {
+            focusDuration = Number(focusInput.value);
+            shortBreakDuration = Number(shortBreakInput.value);
+            longBreakDuration = Number(longBreakInput.value);
+            autoStartNext = autoStartNextInput.checked;
+
+            if (!isRunning) {
+                if (currentPhase === 'focus') {
+                    remainingSeconds = focusDuration * 60;
+                } else if (currentPhase === 'short-break') {
+                    remainingSeconds = shortBreakDuration * 60;
                 } else {
-                    startTimer();
+                    remainingSeconds = longBreakDuration * 60;
                 }
+
+                updateTimerDisplay();
+            }
+        }
+
+        // Initialise timer
+        if (timerDisplay && startButton && focusInput && shortBreakInput &&
+            longBreakInput && autoStartNextInput) {
+
+            if (isSharedSession) {
+                // Collaborative or authenticated solo session
+                startButton.addEventListener('click', toggleSharedTimer);
+
+                // Only the host can save settings
+                if (isHost) {
+                    [focusInput, shortBreakInput, longBreakInput, autoStartNextInput]
+                        .forEach(input => {
+                            input.addEventListener('change', saveSharedSettings);
+                        });
+                }
+
+                // Retrieve initial state and poll for updates
+                fetchSharedTimerState();
+                pollInterval = setInterval(fetchSharedTimerState, 1000);
+
+            } else {
+                // Guest solo session
+                [focusInput, shortBreakInput, longBreakInput, autoStartNextInput]
+                    .forEach(input => {
+                        input.addEventListener('change', updateLocalSettings);
+                    });
+
+                startButton.addEventListener('click', () => {
+                    if (isRunning) {
+                        pauseLocalTimer();
+                    } else {
+                        startLocalTimer();
+                    }
+                });
+
+                updateTimerDisplay();
+                updatePhaseDisplay();
+                updateControls();
+            }
+        }
+
+        function updateSessionParticipants(participants) {
+            const container = document.getElementById('session-participants');
+
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            participants.forEach(participant => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-2';
+
+                const avatar = document.createElement('div');
+                avatar.className = 'flex h-10 w-10 items-center justify-center rounded-full bg-cosmos-aqua/50 font-semibold text-white';
+                avatar.textContent = participant.username.charAt(0).toUpperCase();
+
+                const name = document.createElement('span');
+                name.className = 'text-xs text-white';
+                name.textContent = participant.username + (participant.is_host ? ' (Host)' : '');
+
+                wrapper.append(avatar, name);
+                container.appendChild(wrapper);
             });
         }
-
-        updateTimerDisplay();
-        updatePhaseDisplay();
 
         // End Session Confirmation Modal
         const endSessionModal = document.getElementById('end-session-modal');
