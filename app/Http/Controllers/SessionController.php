@@ -11,27 +11,28 @@ use Illuminate\Support\Facades\Cache;
 
 class SessionController extends Controller
 {
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $session = null;
 
-        //Check for an existing guest session
-        if ($request->session()->has('guest_session')) {
-            $session = (object) $request->session()->get('guest_session');
-        }
-
-        //Check for an active database session for logged-in users
-        if (auth()->check() && !$session) {
+        // Logged-in users: retrieve their active database session first
+        if (auth()->check()) {
             $userId = auth()->id();
 
             $session = Session::where('session_status', 'Active')
                 ->where(function ($query) use ($userId) {
                     $query->where('host_id', $userId)
-                        ->orWhereHas('participants', function($participantQuery) use ($userId) {
+                        ->orWhereHas('participants', function ($participantQuery) use ($userId) {
                             $participantQuery->where('user_id', $userId);
                         });
                 })
                 ->latest('created_at')
                 ->first();
+        } else {
+            // Guests: retrieve their temporary session
+            if ($request->session()->has('guest_session')) {
+                $session = (object) $request->session()->get('guest_session');
+            }
         }
 
         $activeSession = $session !== null;

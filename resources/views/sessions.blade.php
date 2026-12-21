@@ -555,13 +555,7 @@
             });
         }
 
-        // Focus Cycle Recording
-        const focusCycleUrl = @json(
-            isset($session) && auth()->check()
-                ? route('sessions.focus-cycles.store', $session->session_token)
-                : null
-        );
-
+       
         // Pomodoro Timer Logic
         const timerDisplay = document.getElementById('timer');
         const startButton = document.getElementById('start-session');
@@ -1060,7 +1054,7 @@
 
         if (generateLinkButton) {
             generateLinkButton.addEventListener('click', () => {
-                const sessionLink = "{{ $activeSession && isset($session->session_token) ? route('sessions.show', $session->session_token) : '' }}";
+                const sessionLink = @json($session && isset($session->session_token) ? route('sessions.show', $session->session_token) : '' );
                 shareLinkInput.value = sessionLink;
                 shareLinkContainer.classList.remove('hidden');
                 generateLinkButton.textContent = 'Link Generated';
