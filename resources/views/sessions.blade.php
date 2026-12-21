@@ -574,9 +574,16 @@
         const timerPauseUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer.pause', $session->session_token) : null);
         const timerSettingsUrl = @json($activeSession && isset($session->session_token) ? route('sessions.timer.settings', $session->session_token) : null);
 
+        const focusCycleUrl = @json($activeSession && isset($session->session_token) ? route('sessions.focus-cycles.store', $session->session_token) : null);
+
         const csrfToken = 
             document.querySelector('meta[name="csrf-token"]')?.content || 
             document.querySelector('input[name="_token"]')?.value;
+
+        let pendingCycleToken = null;
+        let focusCycleQueue = Promise.resolve();
+
+        let lastRecordedFocusCount = null;
 
         let focusDuration = Number(focusInput?.value || 25);
         let shortBreakDuration = Number(shortBreakInput?.value || 5);
@@ -647,7 +654,23 @@
 
             currentPhase = state.phase;
             isRunning = state.is_running;
-            completedFocusSessions = state.completed_focus_sessions;
+
+            const currentFocusCount = Number(state.completed_focus_sessions);
+
+            if (lastRecordedFocusCount === null){
+                // Establish the initial count without recording old cycles
+                lastRecordedFocusCount = currentFocusCount;
+            } else if (currentFocusCount > lastRecordedFocusCount) {
+                const newCycles = currentFocusCount - lastRecordedFocusCount;
+                lastRecordedFocusCount = currentFocusCount;
+
+                // Record each newly completed focus cycle
+                for (let i=0; i < newCycles; i++) {
+                    queueFocusCycleRecording(Number(state.focus_duration));
+                }
+            }
+
+            completedFocusSessions = currentFocusCount;
 
             focusDuration = Number(state.focus_duration);
             shortBreakDuration = Number(state.short_break);
@@ -716,6 +739,57 @@
                 throw new Error(result.message || 'Unable to update timer.');
             }
             return result;
+        }
+
+        async function recordFocusCycle(duration) {
+            // Guest sessions are not stored in the database
+            if (!focusCycleUrl) return true;
+
+            // Reuse the token if this cycle is being retried
+            if (!pendingCycleToken) {
+                pendingCycleToken = crypto.randomUUID();
+            }
+
+            try {
+                const response = await fetch(focusCycleUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        focus_duration: duration,
+                        cycle_token: pendingCycleToken,
+                    }),
+                });
+
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(reesult.message || 'Failed to record focus cycle.');
+                }
+
+            console.log(result.message);
+
+            // Clear the token only after successful confirmation
+            pendingCycleToken = null;
+
+            return true;
+
+            } catch (error) {
+                console.error('Focus cycle recording error:', error);
+                alert('Your focus cycle could not be saved. Please try again.');
+
+                return false;
+            }
+        }
+
+        function queueFocusRecording(duration) {
+            focusCycleQueue = focusCycleQueue.then(() => recordFocusCycle(duration));
+            return focusCycleQueue;
         }
 
         //Retrieve shared timer state
