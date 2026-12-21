@@ -13,10 +13,19 @@ class Task extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['list_id', 'task_name', 'due_date', 'status', 'completed_at'];
+    protected $fillable = [
+    'list_id',
+    'task_name',
+    'description',
+    'due_date',
+    'status',
+    'created_at',
+    'completed_at',
+    ];
 
     protected $casts = [
         'due_date' => 'date',
+        'created_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
 

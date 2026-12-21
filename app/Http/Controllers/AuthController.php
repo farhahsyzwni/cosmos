@@ -14,6 +14,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -21,8 +22,21 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        // Validate the browser's detected timezone
+        $timezone = $request->validate([
+            'timezone' => ['nullable', 'string', 'timezone'],
+        ])['timezone'] ?? null;
+
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
+            // Save the timezone to the authenticated user's account
+            if ($timezone) {
+                $user = Auth::user();
+                $user->timezone = $timezone;
+                $user->save();
+            }
+
             return redirect()->intended('/dashboard');
         }
 
@@ -42,6 +56,7 @@ class AuthController extends Controller
             'username' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'timezone' => ['nullable', 'string', 'timezone'],
         ]);
 
         $user = User::create([
@@ -49,6 +64,9 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+
+        $user->timezone = $validated['timezone'] ?? 'UTC';
+        $user->save();
 
         Auth::login($user);
 

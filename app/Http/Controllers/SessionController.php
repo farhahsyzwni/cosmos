@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Session;
 use App\Models\SessionParticipant;
+use App\Models\FocusCycle;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
 
@@ -110,7 +111,7 @@ class SessionController extends Controller
 
         //Guest session
         if ( $session_token ==='guest' && $request->session()->has('guest_session')) {
-            
+
             $request->session()->forget('guest_session');
 
             return redirect('/sessions')
