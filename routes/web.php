@@ -77,6 +77,10 @@ Route::post('/sessions/guest/clear', function (Illuminate\Http\Request $request)
 Route::post('/sessions/{session_token}/end', [SessionController::class, 'end'])
     ->name('sessions.end');
 
+Route::post('/sessions/{session_token}/leave', [SessionController::class, 'leave'])
+    ->middleware('auth')
+    ->name('sessions.leave');
+
 Route::get('/sessions/{session_token}/timer', [SessionController::class, 'timerState'])
     ->middleware('auth')
     ->name('sessions.timer');

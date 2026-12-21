@@ -133,6 +133,25 @@ class SessionController extends Controller
         return redirect('/sessions')
             ->with('success', 'Session ended succesfully.');
     }
+    public function leave(Request $request, $session_token)
+    {
+        $session = Session::where('session_token', $session_token)
+            ->where('session_status', 'Active')
+            ->firstOrFail();
+
+        // Host cannot leave using the participant leave action
+        if ($session->host_id === auth()->id()) {
+            abort(403, 'The host cannot leave using this action.');
+        }
+
+        // Remove only the authenticated participant
+        SessionParticipant::where('session_id', $session->session_id)
+            ->where('user_id', auth()->id())
+            ->delete();
+
+        return redirect('/sessions')
+            ->with('success', 'You have left the session successfully.');
+    }
 
     public function getTimerState(Session $session)
     {
