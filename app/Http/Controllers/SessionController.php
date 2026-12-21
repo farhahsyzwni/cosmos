@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Session;
 use App\Models\SessionParticipant;
+use App\Models\FocusCycle;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
 
@@ -110,7 +111,7 @@ class SessionController extends Controller
 
         //Guest session
         if ( $session_token ==='guest' && $request->session()->has('guest_session')) {
-            
+
             $request->session()->forget('guest_session');
 
             return redirect('/sessions')
@@ -371,5 +372,52 @@ class SessionController extends Controller
 
         return $timerState;
     }
-}    
 
+    public function recordFocusCycle(Request $request, $session_token)
+        {
+            $validated = $request->validate([
+                'focus_duration' => ['required', 'integer', 'min:1'],
+                'cycle_token' => ['required', 'uuid'],
+            ]);
+
+            $session = Session::where('session_token', $session_token)
+                ->where('session_status', 'Active')
+                ->firstOrFail();
+
+            $isHost = $session->host_id === auth()->id();
+
+            $isParticipant = $session->participants()
+              ->where('user_id', auth()->id())
+              ->exists();
+      
+            abort_unless($isHost || $isParticipant, 403);
+
+        // Check whether this cycle has already been recorded
+        $focusCycle = FocusCycle::firstOrCreate(
+            [
+                'cycle_token' => $validated['cycle_token'],
+            ],
+            [
+                'session_id' => $session->session_id,
+                'user_id' => auth()->id(),
+                'focus_duration' => $validated['focus_duration'],
+                'completed_at' => now(),
+            ]
+        );
+
+        // Ensure the token belongs to this user and session
+        if (
+            (int) $focusCycle->session_id !== (int) $session->session_id ||
+            (int) $focusCycle->user_id !== (int) auth()->id()
+        ) {
+            abort(409, 'This cycle token has already been used.');
+        }
+
+        return response()->json([
+            'message' => $focusCycle->wasRecentlyCreated
+                ? 'Focus cycle recorded successfully.'
+                : 'This focus cycle was already recorded.',
+            'cycle_id' => $focusCycle->cycle_id,
+        ], $focusCycle->wasRecentlyCreated ? 201 : 200);
+    }
+}

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <title>@yield('title', 'Cosmos')</title>
@@ -12,7 +13,7 @@
 
 <body class="min-h-screen bg-cosmos-bg text-cosmos-text">
 
-    <nav class="flex items-center justify-between px-8 py-5">
+    <nav class="flex items-center justify-between border-b border-cosmos-aqua/20 bg-cosmos-bg px-8 py-3">
 
         <!-- Logo -->
         <div class="flex items-center gap-3">
@@ -37,7 +38,7 @@
                 Sessions
             </a>
 
-            <a href="{{ route('tasks') }}" class="{{ request()->is('tasks') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
+            <a href="{{ route('tasks.index') }}" class="{{ request()->is('tasks') ? 'text-white font-semibold' : 'text-cosmos-muted hover:text-white' }}">
                 Tasks
             </a>
 
@@ -75,6 +76,13 @@
     <main>
         @yield('content')
     </main>
+
+<script>
+    const userTimezone =
+        Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    console.log('Detected timezone:', userTimezone);
+</script>
 
 </body>
 </html>

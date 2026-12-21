@@ -8,7 +8,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js',])
     </head>
 
-    <body class="bg-cosmos-deep flex items-center justify-center min-h-screen px-6">
+    <body class="bg-cosmos-bg flex items-center justify-center min-h-screen px-6">
 
         <div class="w-full max-w-md">
             
@@ -31,6 +31,7 @@
 
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
+                <input type="hidden" name="timezone" id="timezone">
 
                     <!-- Email -->
                     <div>
@@ -68,5 +69,15 @@
                 </p>
             </div>
         </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const timezone = Intl.DateTimeFormat()
+                .resolvedOptions().timeZone;
+
+            document.getElementById('timezone').value = timezone;
+        });
+    </script>
+
     </body>
 </html>

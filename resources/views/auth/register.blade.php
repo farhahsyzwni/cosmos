@@ -7,7 +7,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js',])
     </head>
-    <body class="bg-cosmos-deep flex items-center justify-center min-h-screen px-6 py-10">
+    <body class="bg-cosmos-bg flex items-center justify-center min-h-screen px-6 py-10">
         <div class="w-full max-w-md">
 
             <div class="text-center mb-8">
@@ -30,7 +30,8 @@
 
                 <form method="POST" action="{{ route('register') }}" class="space-y-5">
                     @csrf
-
+                    <input type="hidden" name="timezone" id="timezone">
+                    
                     <div>
                         <label for="username" class="block text-sm font-medium text-white mb-2">Username:</label>
                         <input type="text" id="username" name="username" value="{{ old('username') }}" placeholder="Enter your username"
@@ -84,5 +85,15 @@
                 </p>
             </div>
         </div>
+
+    <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const timezone = Intl.DateTimeFormat()
+                    .resolvedOptions().timeZone;
+
+                document.getElementById('timezone').value = timezone;
+            });
+    </script>   
+
     </body>
 </html>
