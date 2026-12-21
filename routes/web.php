@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ChatController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -65,6 +67,7 @@ Route::post('/sessions', [SessionController::class, 'create'])
 Route::get('/sessions/{session_token}', [SessionController::class, 'show'])
     ->middleware('auth')
     ->name('sessions.show');
+    
 
 Route::post('/sessions/guest/clear', function (Illuminate\Http\Request $request) {
     $request->session()->forget('guest_session');
@@ -73,6 +76,30 @@ Route::post('/sessions/guest/clear', function (Illuminate\Http\Request $request)
 
 Route::post('/sessions/{session_token}/end', [SessionController::class, 'end'])
     ->name('sessions.end');
+
+Route::get('/sessions/{session_token}/timer', [SessionController::class, 'timerState'])
+    ->middleware('auth')
+    ->name('sessions.timer');
+
+Route::post('/sessions/{session_token}/timer/settings', [SessionController::class, 'updateTimerSettings'])
+    ->middleware('auth')
+    ->name('sessions.timer.settings');
+
+Route::post('/sessions/{session_token}/timer/start', [SessionController::class, 'startTimer'])
+    ->middleware('auth')
+    ->name('sessions.timer.start');
+
+Route::post('/sessions/{session_token}/timer/pause', [SessionController::class, 'pauseTimer'])
+    ->middleware('auth')
+    ->name('sessions.timer.pause');
+
+Route::get('/sessions/{session_token}/chat', [ChatController::class, 'index'])
+    ->middleware('auth')
+    ->name('sessions.chat.index');
+
+Route::post('/sessions/{session_token}/chat', [ChatController::class, 'store'])
+    ->middleware('auth')
+    ->name('sessions.chat.store');
 
 Route::post('/sessions/{session_token}/focus-cycles', [SessionController::class, 'recordFocusCycle'])
     ->middleware('auth')

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -16,11 +17,19 @@
 
         <!-- Logo -->
         <div class="flex items-center gap-3">
-            <div class="h-10 w-10 rounded-full bg-cosmos-aqua"></div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-full border border-white bg-cosmos-deep">
+                <img
+                    src="{{ asset('images/COSMOS logo(no bg).svg') }}"
+                    alt="Cosmos"
+                    class="h-10 w-10 object-contain"
+                >
+            </div>
 
-            <span class="text-xl font-bold">
-                Cosmos
-            </span>
+            <img
+                src="{{ asset('images/COSMOS bold logotype(no bg).svg') }}"
+                alt="Cosmos"
+                class="h-6 w-auto"
+            >
         </div>
 
         <!-- Navigation -->
