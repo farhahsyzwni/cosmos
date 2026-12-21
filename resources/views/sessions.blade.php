@@ -176,19 +176,45 @@
                             class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold text-white hover:bg-violet-700">
                             Start Session
                         </button>
+                        @if ($activeSession && isset($session->session_token))
 
-                        <form
-                            action="{{ route('sessions.end', $activeSession && isset($session->session_token) ? $session->session_token : 'guest') }}"
-                            method="POST"
-                        >
-                            @csrf
+                            @if ($session->host_id === auth()->id())
+                                {{-- Host: End session for everyone --}}
+                                <form action="{{ route('sessions.end', $session->session_token) }}" method="POST">
+                                    @csrf
 
-                            <button type = "button"
-                                id="end-session"
-                                class = "mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
-                                End Session
-                            </button>
-                        </form>
+                                    <button type="button"
+                                        id="end-session"
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                        End Session
+                                    </button>
+                                </form>
+
+                            @else
+                                {{-- Participant: Leave only their own session --}}
+                                <form action="{{ route('sessions.leave', $session->session_token) }}" method="POST">
+                                    @csrf
+
+                                    <button type="button"
+                                        id="leave-session"
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                        Leave Session
+                                    </button>
+                                </form>
+                            @endif
+
+                        @else
+                            {{-- Guest: End their own session --}}
+                            <form action="{{ route('sessions.end', 'guest') }}" method="POST">
+                                @csrf
+
+                                <button type="button"
+                                    id="end-session"
+                                    class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                    End Session
+                                </button>
+                            </form>
+                        @endif
                     @endif
                 </div>
 
@@ -375,6 +401,33 @@
                 <button type="button" id="confirm-end-session"
                     class="rounded-xl bg-cosmos-purple px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
                     End Session
+                </button>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- Leave Session Confirmation Modal -->
+    <div id="leave-session-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60">
+
+        <div class="w-full max-w-md rounded-2xl bg-gray-900 p-6 shadow-xl">
+            <h2 class="text-lg font-semibold text-white">Leave Session?</h2>
+
+            <p class="mt-2 text-sm text-gray-300">
+                Are you sure you want to leave this session?
+                The session will continue for the host and other participants.
+            </p>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" id="cancel-leave-session"
+                    class="rounded-xl border border-white/20 px-5 py-2 text-sm text-white hover:bg-white/10">
+                    Cancel
+                </button>
+
+                <button type="button" id="confirm-leave-session"
+                    class="rounded-xl bg-red-500 px-5 py-2 text-sm font-semibold text-white hover:bg-red-600">
+                    Leave Session
                 </button>
             </div>
         </div>
@@ -1042,6 +1095,36 @@
         if (confirmEndSession && endSessionForm) {
             confirmEndSession.addEventListener('click', () => {
                 endSessionForm.submit();
+            });
+        }
+
+        // Leave Session Confirmation Modal
+        const leaveSessionButton = document.querySelector('#leave-session');
+        const leaveSessionModal = document.getElementById('leave-session-modal');
+        const cancelLeaveSession = document.getElementById('cancel-leave-session');
+        const confirmLeaveSession = document.getElementById('confirm-leave-session');
+        const leaveSessionForm = leaveSessionButton?.closest('form');
+
+        // Open modal
+        if (leaveSessionButton && leaveSessionModal) {
+            leaveSessionButton.addEventListener('click', () => {
+                leaveSessionModal.classList.remove('hidden');
+                leaveSessionModal.classList.add('flex');
+            });
+        }
+
+        // Cancel leaving
+        if (cancelLeaveSession) {
+            cancelLeaveSession.addEventListener('click', () => {
+                leaveSessionModal.classList.add('hidden');
+                leaveSessionModal.classList.remove('flex');
+            });
+        }
+
+        // Confirm leaving
+        if (confirmLeaveSession && leaveSessionForm) {
+            confirmLeaveSession.addEventListener('click', () => {
+                leaveSessionForm.submit();
             });
         }
 
