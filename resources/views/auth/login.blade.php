@@ -13,9 +13,6 @@
         <div class="w-full max-w-md">
             
             <!-- Logo -->
-             <div class="text-center mb-2">
-                <h1 class="text-4xl font-bold text-white">Welcome Back to </h1>
-            </div>
             <div class="flex  items-center justify-center">
                 <img
                     src="{{ asset('images/COSMOS logo(no bg).svg') }}"

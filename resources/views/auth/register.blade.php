@@ -10,9 +10,23 @@
     <body class="bg-cosmos-bg flex items-center justify-center min-h-screen px-6 py-10">
         <div class="w-full max-w-md">
 
-            <div class="text-center mb-8">
-                <h1 class="text-4xl font-bold text-white">Create an Account</h1>
+            
+            <div class="flex  items-center justify-center">
+                <img
+                    src="{{ asset('images/COSMOS logo(no bg).svg') }}"
+                    alt="Cosmos"
+                    class="h-30 w-30 object-contain"
+                >
             </div>
+            
+            <div class="flex mb-4 items-center justify-center">
+                <img
+                src="{{ asset('images/COSMOS bold logotype(no bg).svg') }}"
+                alt="Cosmos"
+                class="h-10 w-auto"
+                >
+            </div>
+            
 
             <div class="bg-cosmos-purple shadow-sm rounded-2xl p-8">
 
@@ -36,7 +50,7 @@
                         <label for="username" class="block text-sm font-medium text-white mb-2">Username:</label>
                         <input type="text" id="username" name="username" value="{{ old('username') }}" placeholder="Enter your username"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required autofocus>
                     </div>
 
@@ -44,7 +58,7 @@
                         <label for="email" class="block text-sm font-medium text-white mb-2">Email:</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="cosmos@gmail.com"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required>
                     </div>
 
@@ -52,7 +66,7 @@
                         <label for="password" class="block text-sm font-medium text-white mb-2">Password:</label>
                         <input type="password" id="password" name="password" placeholder="Create a password"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required>
                     </div>
 
@@ -60,13 +74,13 @@
                         <label for="password_confirmation" class="block text-sm font-medium text-white mb-2">Confirm Password:</label>
                         <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required>
                     </div>
 
                     <div>
                         <button type="submit" class="w-full rounded-lg bg-cosmos-deep/70 py-3 px-4 
-                                      text-sm font-semibold text-white hover:bg-indigo-700 transition">
+                                      text-sm font-semibold text-white hover:bg-cosmos-aqua hover:text-cosmos-deep transition">
                             Create Account
                         </button>
                     </div>
