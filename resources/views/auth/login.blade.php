@@ -13,13 +13,29 @@
         <div class="w-full max-w-md">
             
             <!-- Logo -->
-            <div class="text-center mb-8">
-                <h1 class="text-4xl font-bold text-white">Welcome Back to Cosmos</h1>
+             <div class="text-center mb-2">
+                <h1 class="text-4xl font-bold text-white">Welcome Back to </h1>
             </div>
+            <div class="flex  items-center justify-center">
+                <img
+                    src="{{ asset('images/COSMOS logo(no bg).svg') }}"
+                    alt="Cosmos"
+                    class="h-30 w-30 object-contain"
+                >
+            </div>
+            
+            <div class="flex mb-4 items-center justify-center">
+                <img
+                src="{{ asset('images/COSMOS bold logotype(no bg).svg') }}"
+                alt="Cosmos"
+                class="h-10 w-auto"
+                >
+            </div>
+            
 
             <!-- Login Container -->
             <div class="bg-cosmos-purple shadow-md rounded-2xl  p-8">
-                <h2 class="text-2xl font-semibold text-white mb-6">Login to your account</h2>
+                <h2 class="text-2xl font-semibold text-white mb-6">Log into your account</h2>
 
                 @if ($errors->any())
                     <div class="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3">
@@ -38,7 +54,7 @@
                         <label for="email" class="block text-sm font-medium text-white mb-2">Email:</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Enter your email"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required autofocus>
                     </div>
     
@@ -47,21 +63,21 @@
                         <label for="password" class="block text-sm font-medium text-white mb-2">Password:</label>
                         <input type="password" id="password" name="password" placeholder="Enter your password"
                         class="w-full rounded-lg border border-white px-4 p-3 
-                               focus:outline-none focus:ring-2 focus:ring-cosmos-aqua focus:border-cosmos-aqua"
+                               focus:outline-none focus:ring-2 focus:ring-cosmos-blue focus:border-cosmos-blue"
                         required>
                     </div>
 
                     <div>
                         <button type="submit" class="w-full rounded-lg bg-cosmos-deep/70 py-3 px-4 
-                                      text-sm font-semibold text-white hover:bg-indigo-700 transition">
-                            Login
+                                    text-sm font-semibold text-white hover:bg-cosmos-aqua hover:text-cosmos-deep transition">
+                            Log in
                         </button>
                     </div>
                 </form>
 
-                <p class="text-center text-medium text-white mt-6">
-                    Don't have an account? 
-                    <a href="{{ route('register') }}" class="font-medium text-cosmos-blue hover:text-cosmos-aqua">Register here</a>.</p>
+                <p class="text-center text-medium text-white mt-6 mb-2">
+                    New to Cosmos? 
+                    <a href="{{ route('register') }}" class="font-medium text-cosmos-blue hover:text-cosmos-aqua">Create an account</a>.</p>
                 <p class="text-center ">
                     <a href="{{ route('sessions') }}" class="font-medium text-cosmos-blue hover:text-cosmos-aqua">
                         Continue as Guest
