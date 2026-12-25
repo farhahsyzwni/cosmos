@@ -517,7 +517,7 @@
 
                 const time = document.createElement('p');
                 time.className = 'mt-1 text-right text-[10px] opacity-60';
-                time.textContext = message.sent_at;
+                time.textContent = message.sent_at;
 
                 messageBubble.append(sender, text, time);
                 messageWrapper.appendChild(messageBubble);
@@ -720,7 +720,7 @@
 
                 // Record each newly completed focus cycle
                 for (let i=0; i < newCycles; i++) {
-                    queueFocusCycleRecording(Number(state.focus_duration));
+                    queueFocusRecording(Number(state.focus_duration));
                 }
             }
 
@@ -823,7 +823,7 @@
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(reesult.message || 'Failed to record focus cycle.');
+                    throw new Error(result.message || 'Failed to record focus cycle.');
                 }
 
             console.log(result.message);

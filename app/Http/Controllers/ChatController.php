@@ -39,7 +39,7 @@ class ChatController extends Controller
                 return [
                     'message_id' => $chat->message_id,
                     'user_id' => $chat->user_id,
-                    'sender' => $chat->user->name,
+                    'sender' => $chat->user->username,
                     'message_text' => $chat->message_text,
                     'sent_at' => $chat->sent_at->format('H:i'),
                 ];
@@ -66,7 +66,7 @@ class ChatController extends Controller
         return response()->json([
             'message_id' => $chat->message_id,
             'user_id' => $chat->user_id,
-            'sender' => auth()->user()->name,
+            'sender' => auth()->user()->username,
             'message_text' => $chat->message_text,
             'sent_at' => $chat->sent_at->format('H:i'),
         ], 201);
