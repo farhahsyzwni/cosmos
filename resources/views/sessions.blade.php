@@ -9,11 +9,15 @@
     @endphp
 
 
-    <main class="px-8 py-8">
+    <main class="px-3 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-4">
 
+        <!-- Panel Backdrop -->
+        <div id="panel-backdrop"
+            class="fixed inset-0 z-30 hidden bg-black/50">
+        </div>
         <!-- Chat Side Panel -->
         <aside id="chat-panel"
-            class="fixed left-0 top-0 z-40 h-full w-80 max-w-[85vw] -translate-x-full 
+            class="fixed left-0 top-0 z-40 flex h-dvh w-[min(90vw,20rem)] max-w-full -translate-x-full flex-col overflow-hidden 
                 bg-cosmos-bg shadow-xl transition-transform duration-300"
         >
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
@@ -21,22 +25,22 @@
                     Chat
                 </h2>
 
-                <button type="button" id="chat-close" class="rounded-lg px-2 py-1 opacity-70 hover:opacity-100">
-                    X
+                <button type="button" id="chat-close" class="rounded-lg px-2 py-1 text-cosmos-muted transition hover:text-white"aria-label="Close chat">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <div class="flex h-[calc(100%-65px)] flex-col">
+            <div class="flex min-h-0 flex-1 flex-col">
 
                 <!-- Messages -->
-                <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto p-5">
+                <div id="chat-messages" class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
                     <p class="text-sm opacity-60" id="chat-empty">
                         No messages yet.
                     </p>
                 </div>
 
                 <!-- Message Input -->
-                <div class="border-t border-white/10 p-4">
+                <div class="shrink-0 border-t border-white/10 p-3 sm:p-4">
                     <form id="chat-form" class="flex gap-2">
                         @csrf
 
@@ -53,14 +57,14 @@
 
         <!-- Timer Settings Side Panel -->
         <aside id="settings-panel"
-            class="fixed right-0 top-0 z-40 h-full w-80 translate-x-full bg-cosmos-bg shadow-xl transition-transform duration-300"
+            class="fixed right-0 top-0 z-40 h-dvh w-[min(90vw,20rem)] max-w-full translate-x-full overflow-y-auto overscroll-contain bg-cosmos-bg shadow-xl transition-transform duration-300"
         >
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
                 <h2 class="font-semibold">
                     Timer Settings
                 </h2>
-                <button type="button" id="settings-close" class="rounded-lg px-2 py-1 opacity-70 hover:opacity-100">
-                    X
+                <button type="button" id="settings-close" class="rounded-lg px-2 py-1 text-cosmos-muted transition hover:text-white" aria-label="Close timer settings">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
@@ -102,7 +106,7 @@
 
             </div>
             
-        <div class="space-y-5 p-5">
+        <div class="space-y-5 p-5 mb-4">
             <h3 class="text-sm font-semibold">
                 Pomodoro Technique
             </h3>
@@ -132,18 +136,15 @@
                 Customise the focus and break durations to suit your preferences.
             </p>
         </div>
-
-
-
         </aside>
 
-        <div class="mx-auto">
+        <div class="mx-auto w-full">
 
             <!-- Session Panel -->
-            <section class="relative rounded-3xl bg-cosmos-purple p-0 text-gray-900 shadow-md flex-col">
+            <section class="relative flex min-h-[calc(100dvh-110px)] flex-col rounded-3xl bg-cosmos-purple p-4 text-gray-900 shadow-md sm:p-6 md:p-8">
 
                 <!-- Session Heading -->
-                <div class="py-16 text-center">
+                <div class="px-10 py-3 text-center sm:py-4 md:py-5">
                     <h2 class=" text-lg font-bold text-white">
                         Session:
                     </h2>
@@ -155,25 +156,25 @@
 
 
                 <!-- Timer -->
-                <div class="py-16 text-center">
+                <div class="mt-auto px-2 py-3 text-center sm:py-4 md:py-5">
 
                     <div id="phase-label" class="mt-2 text-lg font-medium text-white">
                         Focus
                     </div>
 
-                    <div id="timer" class="mt-4 text-9xl font-medium tracking-tight text-white">
+                    <div id="timer" class="mt-4 text-7xl font-medium tracking-wider text-white sm:text-7xl md:text-8xl lg:text-9xl  ">
                         {{ $activeSession ? sprintf('%02d:00', $session->focus_duration) : '25:00' }}
                     </div>
 
                     @if (!$activeSession)
                         <button type = "button" id="open-create-session"
-                            class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold animate-pulse text-white hover:bg-violet-700">
+                            class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold animate-pulse text-white hover:bg-cosmos-blue hover:text-cosmos-deep">
                             Start Session
                         </button>
                     @else
                         <button type = "button"
                             id="start-session"
-                            class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold text-white hover:bg-violet-700">
+                            class = "mt-5 rounded-xl bg-violet-300/50 px-8 py-2 font-semibold text-white hover:bg-cosmos-blue hover:text-cosmos-deep">
                             Start Session
                         </button>
                         @if ($activeSession && isset($session->session_token))
@@ -185,7 +186,7 @@
 
                                     <button type="button"
                                         id="end-session"
-                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                         End Session
                                     </button>
                                 </form>
@@ -197,7 +198,7 @@
 
                                     <button type="button"
                                         id="leave-session"
-                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                         Leave Session
                                     </button>
                                 </form>
@@ -210,7 +211,7 @@
 
                                 <button type="button"
                                     id="end-session"
-                                    class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-white/10">
+                                    class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                     End Session
                                 </button>
                             </form>
@@ -241,19 +242,19 @@
                     </svg>
                 </button>
 
-                <!-- Session participants -->
-                <div class="py-16 text-center">
+                <!-- Shareable Link -->
+                <div class="mt-auto px-2 py-3 text-center sm:py-4 md:py-5">
 
                     @if ($activeSession && auth()->check())
 
                         <button type = "button" id="generate-link"
-                            class = "rounded-xl border border-gray-300/20 px-6 py-1 font-medium text-white hover:bg-teal-400/60">
+                            class = "rounded-xl border border-gray-300/20 px-6 py-1 font-medium text-white hover:bg-cosmos-blue hover:text-cosmos-deep">
                             Generate Shareable Link
                         </button>
 
                         <!-- Shareable Link Display -->
                         <div id="share-link-container" class="mt-4 hidden">
-                            <div class="mx-auto flex max-w-md items-center gap-2 rounded-xl bg-white/10 p-2">
+                            <div class="mx-auto flex w-full max-w-md items-center gap-2 rounded-xl bg-white/10 p-2">
                                 <input type="text" id="share-link" readonly
                                     class="w-full bg-transparent px-2 text-sm text-white outline-none">
                                 <button type="button" id="copy-link"
@@ -278,7 +279,7 @@
                             {{-- Host --}}
                             @if (isset($session->host))
                                 <div class="flex flex-col items-center gap-2">
-                                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-cosmos-aqua/50 font-semibold text-white">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-cosmos-aqua/70 font-semibold text-white">
                                         {{ strtoupper(substr($session->host->username, 0, 1)) }}
                                     </div>
 
@@ -452,24 +453,65 @@
             });
         }
 
-        // Chat Panel
+        // Side Panels
         const chatPanel = document.getElementById('chat-panel');
         const chatToggle = document.getElementById('chat-toggle');
         const chatClose = document.getElementById('chat-close');
 
+        const settingsPanel = document.getElementById('settings-panel');
+        const settingsToggle = document.getElementById('settings-toggle');
+        const settingsClose = document.getElementById('settings-close');
+
+        const panelBackdrop = document.getElementById('panel-backdrop');
+
+        function closePanels() {
+            chatPanel.classList.add('-translate-x-full');
+            settingsPanel.classList.add('translate-x-full');
+            panelBackdrop.classList.add('hidden');
+        }
+
+        // Open Chat
         if (chatToggle && chatPanel) {
             chatToggle.addEventListener('click', () => {
-                chatPanel.classList.toggle('-translate-x-full');
-                
-                if (!chatPanel.classList.contains('-translate-x-full')) {
+                const isOpen = !chatPanel.classList.contains('-translate-x-full');
+
+                closePanels();
+
+                if (!isOpen) {
+                    chatPanel.classList.remove('-translate-x-full');
+                    panelBackdrop.classList.remove('hidden');
                     loadChatMessages();
                 }
             });
         }
-        if (chatClose && chatPanel) {
-            chatClose.addEventListener('click', () => {
-                chatPanel.classList.add('-translate-x-full');
+
+        // Close Chat
+        if (chatClose) {
+            chatClose.addEventListener('click', closePanels);
+        }
+
+        // Open Timer Settings
+        if (settingsToggle && settingsPanel) {
+            settingsToggle.addEventListener('click', () => {
+                const isOpen = !settingsPanel.classList.contains('translate-x-full');
+
+                closePanels();
+
+                if (!isOpen) {
+                    settingsPanel.classList.remove('translate-x-full');
+                    panelBackdrop.classList.remove('hidden');
+                }
             });
+        }
+
+        // Close Timer Settings
+        if (settingsClose) {
+            settingsClose.addEventListener('click', closePanels);
+        }
+
+        // Close when clicking outside
+        if (panelBackdrop) {
+            panelBackdrop.addEventListener('click', closePanels);
         }
 
         //Chat functionality
@@ -590,24 +632,6 @@
             loadChatMessages();
             chatPollingInterval = setInterval(loadChatMessages, 3000);
         }
-
-
-        // Timer Settings Panel
-        const settingsPanel = document.getElementById('settings-panel');
-        const settingsToggle = document.getElementById('settings-toggle');
-        const settingsClose = document.getElementById('settings-close');
-
-        if (settingsToggle && settingsPanel) {
-            settingsToggle.addEventListener('click', () => {
-                settingsPanel.classList.toggle('translate-x-full');
-            });
-        }
-        if (settingsClose && settingsPanel) {
-            settingsClose.addEventListener('click', () => {
-                settingsPanel.classList.add('translate-x-full');
-            });
-        }
-
        
         // Pomodoro Timer Logic
         const timerDisplay = document.getElementById('timer');
@@ -1148,14 +1172,15 @@
             copyLinkButton.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(shareLinkInput.value);
-                    copyMessage.classList.remove('hidden');
                     copyLinkButton.textContent = "Copied!";
-                } catch (error) {
-                    shareLinkInput.select();
-                    document.execCommand('copy');
+                    copyMessage.textContent = 'Link copied!';
 
-                    copyMessage.classList.remove('hidden');
-                    copyLinkButton.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyLinkButton.textContent = 'Copy';
+                        copyMessage.textContent = '';
+                    }, 2000);
+                } catch (error) {
+                    copyMessage.textContent = 'Unable to copy link.';
                 }
             });
         }
