@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
-{   
+{
     public function index()
     {
         // Get the logged-in user's timezone
@@ -173,7 +173,7 @@ class DashboardController extends Controller
         ));
 
     }
-    
+
     public function focusActivity(Request $request): JsonResponse
     {
         // Get the logged-in user's timezone

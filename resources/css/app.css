@@ -9,7 +9,7 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-     /* Cosmos Brand Colors */
+    /* Cosmos Brand Colors */
     --color-cosmos-bg: #130B25;
     --color-cosmos-deep: #1A0E32;
     --color-cosmos-surface: #302851;
@@ -20,4 +20,13 @@
     /*Cosmos Text Colors */
     --color-cosmos-text: #FFFFFF;
     --color-cosmos-muted: #D9D4E8;
+
+    /* Cosmos Task Page Colors */
+    --color-cosmos-task-bg: #130B25;
+    --color-cosmos-task-panel: #302851;
+    --color-cosmos-task-border: #51436F;
+    --color-cosmos-task-text: #FFFFFF;
+    --color-cosmos-task-muted: #D9D4E8;
+    --color-cosmos-task-lavender: #8ECECE;
+    --color-cosmos-task-tab: #3B2D5B;
 }

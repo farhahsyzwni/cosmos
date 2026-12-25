@@ -4,83 +4,72 @@
 
 @section('content')
 
-<section class="min-h-[calc(100vh-60px)] px-6 py-8 text-white lg:px-10">
+<section class="min-h-[calc(100vh-60px)] bg-cosmos-task-bg px-6 py-10 text-cosmos-task-text lg:px-10">
 
-    <div class="mx-auto w-full px-0 pb-12 pt-2">
+    <div class="mx-auto w-full pb-12">
 
-        {{-- Page heading container --}}
-        <div class="mb-8 rounded-[14px] bg-[#302851] px-6 py-7 sm:px-8 lg:px-10">
+    {{-- TASK COLLECTIONS HEADER --}}
+    <div class="mb-8">
 
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
-                {{-- Heading and subtitle --}}
-                <div>
-                    <h1 class="font-sans text-3xl font-bold tracking-normal sm:text-[34px]">
-                        {{ auth()->user()->username }}'s Tasks
-                    </h1>
-
-                    <p class="mt-2 text-sm text-[#D9D4E8]">
-                        Organise your tasks, keep track of your progress, and make every moment count.
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    id="addTaskListBtn"
-                    class="rounded-xl bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 font-semibold text-white transition hover:brightness-110">
-                    + Add Task List
-                </button>
-            </div>
-                {{-- Divider and tagline --}}
-                <div class="mt-7 border-t border-white/10 pt-5">
-
+         {{-- Section Title --}}
                 <p class="text-xs font-semibold tracking-[0.18em] text-[#8ECECE]">
                     YOUR TASK LISTS, ALL IN ONE PLACE
                 </p>
-            </div>
-        </div>
 
-    {{-- Task Lists Container --}}
-    <div class="rounded-xl bg-[#302851] px-5 py-7 sm:px-8 lg:px-10">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
 
-        {{-- Task Lists Header and Search --}}
-        <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 class="shrink-0 text-2xl font-bold tracking-tight">
+                Your To-Do Collection
+            </h2>
 
-        {{-- Section Title --}}
-        <h2 class="text-2xl font-bold text-white">
-            Your Task Lists
-        </h2>
+            {{-- Actions and Search --}}
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 
-        {{-- Search Task Lists --}}
-        <div class="mb-2 flex justify-end">
-            <div class="flex max-w-md items-center gap-3 rounded-xl border border-white/10 bg-[#1A0E32] px-4 py-3 focus-within:border-[#8ECECE]">
+                {{-- Search --}}
+                <div class="flex w-full items-center gap-3 rounded-lg border border-cosmos-task-border bg-cosmos-task-panel px-4 py-2.5 transition duration-200 focus-within:border-cosmos-task-lavender sm:w-64">
 
-                <i class="fa-solid fa-magnifying-glass text-[#8ECECE]"></i>
+                    <i class="fa-solid fa-magnifying-glass text-sm text-cosmos-task-lavender"></i>
 
-                <input
-                    type="text"
-                    id="taskListSearch"
-                    placeholder="Search your task lists..."
-                    class="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#D9D4E8]"
-                    autocomplete="off"
-                >
+                    <input
+                        type="text"
+                        id="taskListSearch"
+                        placeholder="Search task lists..."
+                        class="w-full bg-transparent text-sm text-cosmos-task-text outline-none placeholder:text-cosmos-task-muted"
+                        autocomplete="off"
+                    >
 
+                    <button
+                        type="button"
+                        id="clearTaskListSearch"
+                        class="hidden text-cosmos-task-muted transition hover:text-cosmos-task-lavender"
+                        aria-label="Clear search"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                {{-- Add Task List --}}
                 <button
                     type="button"
-                    id="clearTaskListSearch"
-                    class="hidden text-[#D9D4E8] transition hover:text-[#8ECECE]"
-                    aria-label="Clear search"
+                    id="addTaskListBtn"
+                    class="rounded-lg bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
                 >
-                    <i class="fa-solid fa-xmark"></i>
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    Add Task List
                 </button>
 
             </div>
         </div>
-        </div>
 
+         {{-- Divider --}}
+                <div class="mt-7 border-t border-white/10 pt-5">
 
-        {{-- Existing task list cards --}}
-        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    </div>
+
+    {{-- TASK LIST CARDS --}}
+    <div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
             @forelse ($taskLists as $taskList)
 
@@ -97,74 +86,80 @@
 
             @empty
 
-                <p class="col-span-full py-12 text-center text-[#D9D4E8]">
+                <p class="col-span-full py-16 text-center text-cosmos-task-muted">
                     You haven't created any task lists yet.
                     Click Add Task List to get started!
                 </p>
 
             @endforelse
-        </div>
-
-            <p id="taskListSearchEmpty" class="hidden py-8 text-center text-[#D9D4E8]">
-                No task lists found. Try another search!
-            </p>
-    </div>
-
-{{-- Individual Tasks Modal --}}
-<div
-    id="taskSection"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4"
->
-
-    <div class="relative max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#1A0E32] p-6 shadow-2xl sm:p-8">
-
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-
-            <div>
-                <h2 id="selectedListTitle" class="text-2xl font-bold">
-                    My Tasks
-                </h2>
-
-                <p class="mt-1 text-sm text-[#D9D4E8]">
-                    Manage your tasks and deadlines.
-                </p>
-            </div>
-
-            <div class="flex items-center gap-3">
-
-                <button
-                    id="addTaskBtn"
-                    type="button"
-                    class="rounded-xl bg-[#4090B3] px-6 py-3 font-semibold hover:brightness-110"
-                >
-                    + Add Task
-                </button>
-
-                <button
-                    id="closeTaskSectionBtn"
-                    type="button"
-                    aria-label="Close task list"
-                    class="rounded-xl bg-[#453A65] px-4 py-3 text-xl hover:bg-[#593B9F]"
-                >
-                    &times;
-                </button>
-
-            </div>
 
         </div>
 
-        {{-- Tasks will be inserted here --}}
-        <div id="taskContainer" class="space-y-3"></div>
-
-        <p id="emptyTaskMessage" class="hidden py-8 text-center text-[#D9D4E8]">
-            No tasks yet. Click Add Task to get started.
+        <p
+            id="noTaskListResults"
+            class="hidden py-8 text-center text-cosmos-task-muted"
+        >
+            No task lists found. Try another search!
         </p>
 
     </div>
 
-</div>
+        {{-- INDIVIDUAL TASKS MODAL --}}
+        <div
+            id="taskSection"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4"
+        >
+
+            <div class="relative max-h-[85vh] w-full max-w-5xl overflow-y-auto rounded-xl border border-cosmos-task-border bg-cosmos-task-panel p-6 shadow-2xl sm:p-8">
+
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+                    <div>
+                        <h2 id="selectedListTitle" class="text-2xl font-bold">
+                            My Tasks
+                        </h2>
+
+                        <p class="mt-1 text-sm text-cosmos-task-muted">
+                            Manage your tasks and deadlines.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+
+                        <button
+                            id="addTaskBtn"
+                            type="button"
+                            class="rounded-lg bg-[#2c7696] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+                        >
+                            + Add Task
+                        </button>
+
+                        <button
+                            id="closeTaskSectionBtn"
+                            type="button"
+                            aria-label="Close task list"
+                            class="rounded-lg bg-cosmos-task-tab px-4 py-3 text-xl text-cosmos-task-text transition hover:bg-cosmos-task-border"
+                        >
+                            &times;
+                        </button>
+
+                    </div>
+
+                </div>
+
+                {{-- Tasks inserted through JavaScript --}}
+                <div id="taskContainer" class="space-y-3"></div>
+
+                <p id="emptyTaskMessage" class="hidden py-8 text-center text-cosmos-task-muted">
+                    No tasks yet. Click Add Task to get started.
+                </p>
+
+            </div>
+
+        </div>
 
     </div>
+
 </section>
 
 {{-- Create Task List Modal --}}
@@ -661,7 +656,7 @@ taskForm.addEventListener('submit', async event => {
             const card = document.createElement('div');
 
             card.className =
-                'flex flex-col gap-4 rounded-xl bg-[#302851] p-5 sm:flex-row sm:items-center sm:justify-between';
+               'flex flex-col gap-4 rounded-lg border border-[#51436F] bg-[#3b335a] p-5 transition-colors duration-200 sm:flex-row sm:items-center sm:justify-between';
 
             const left = document.createElement('div');
             left.className = 'flex min-w-0 items-start gap-4';
