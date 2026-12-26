@@ -13,8 +13,14 @@
         <div class="w-full max-w-md">
             
             <!-- Logo -->
-            <div class="text-center mb-8">
-                <h1 class="text-4xl font-bold text-cosmos-text">Welcome Back to Cosmos</h1>
+            <div class="flex flex-col items-center justify-center mb-6">
+                <img src="{{ asset('images/COSMOS logo(no bg).svg') }}"
+                    alt="Cosmos"
+                    class="h-24 w-24 object-contain">
+
+                <img src="{{ asset('images/COSMOS bold logotype(no bg).svg') }}"
+                    alt="Cosmos"
+                    class="mt-2 h-8 w-auto">
             </div>
 
             <!-- Login Container -->
