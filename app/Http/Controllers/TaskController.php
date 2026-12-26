@@ -1,7 +1,9 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\TaskList;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
@@ -24,10 +26,12 @@ class TaskController extends Controller
     {
         $validated = $request->validate([
             'list_title' => 'required|string|max:255',
+            'folder_color' => ['nullable', Rule::in(TaskList::COLORS)],
         ]);
 
         auth()->user()->taskLists()->create([
             'list_title' => $validated['list_title'],
+            'folder_color' => $validated['folder_color'] ?? 'indigo',
             'created_at' => now(),
         ]);
 
@@ -176,14 +180,16 @@ public function updateTaskList(Request $request, $taskListId)
 
     $validated = $request->validate([
         'list_title' => 'required|string|max:100',
+        'folder_color' => ['nullable', Rule::in(TaskList::COLORS)],
     ]);
 
     $taskList->update([
         'list_title' => $validated['list_title'],
+        'folder_color' => $validated['folder_color'] ?? $taskList->folder_color,
     ]);
 
     return redirect()->route('tasks.index')
-        ->with('success', 'Task list renamed successfully!');
+        ->with('success', 'Task list updated successfully!');
 }
 
 // Delete an existing task list

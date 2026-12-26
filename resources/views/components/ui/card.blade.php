@@ -4,7 +4,7 @@
 
 <div
     {{ $attributes->merge([
-        'class' => "rounded-2xl bg-cosmos-surface {$padding}"
+        'class' => "panel {$padding}"
     ]) }}
 >
     {{ $slot }}
