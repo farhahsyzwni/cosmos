@@ -291,10 +291,12 @@ class SessionController extends Controller
 
             if ($timerState['is_running'] && $timerState['ends_at']) {
 
-                $remainingSeconds = (int) (now()->diffInSeconds(
+                $remainingSeconds = (int) ceil(
+                    now()->diffInSeconds(
                     \Carbon\Carbon::parse($timerState['ends_at']),
                     false
-                ));
+                    )
+                );
 
                 if ($remainingSeconds <= 0) {
 

@@ -41,7 +41,10 @@ class ChatController extends Controller
                     'user_id' => $chat->user_id,
                     'sender' => $chat->user->username,
                     'message_text' => $chat->message_text,
-                    'sent_at' => $chat->sent_at->format('H:i'),
+                    'sent_at' => $chat->sent_at
+                        ->copy()
+                        ->timezone(auth()->user()->timezone ?: 'Asia/Kuala_Lumpur')
+                        ->format('g:i A'),
                 ];
             });
         return response()->json($messages);
@@ -68,7 +71,10 @@ class ChatController extends Controller
             'user_id' => $chat->user_id,
             'sender' => auth()->user()->username,
             'message_text' => $chat->message_text,
-            'sent_at' => $chat->sent_at->format('H:i'),
+            'sent_at' => $chat->sent_at
+                ->copy()
+                ->timezone(auth()->user()->timezone ?: 'Asia/Kuala_Lumpur')
+                ->format('g:i A'),
         ], 201);
     }
 }
