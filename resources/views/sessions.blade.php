@@ -28,11 +28,15 @@
     ></div>
 
 
-    <main class="px-8 py-8">
+    <main class="px-3 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-4">
 
+        <!-- Panel Backdrop -->
+        <div id="panel-backdrop"
+            class="fixed inset-0 z-30 hidden bg-black/50">
+        </div>
         <!-- Chat Side Panel -->
         <aside id="chat-panel"
-            class="fixed left-0 top-0 z-40 h-full w-80 max-w-[85vw] -translate-x-full
+            class="fixed left-0 top-0 z-40 flex h-dvh w-[min(90vw,20rem)] max-w-full -translate-x-full flex-col overflow-hidden 
                 bg-cosmos-panel shadow-xl transition-transform duration-300"
         >
             <div class="flex items-center justify-between border-b border-cosmos-line px-5 py-4">
@@ -40,22 +44,22 @@
                     Chat
                 </h2>
 
-                <button type="button" id="chat-close" class="rounded-lg px-2 py-1 opacity-70 hover:opacity-100">
-                    X
+                <button type="button" id="chat-close" class="rounded-lg px-2 py-1 text-cosmos-muted transition hover:text-white" aria-label="Close chat">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <div class="flex h-[calc(100%-65px)] flex-col">
+            <div class="flex min-h-0 flex-1 flex-col">
 
                 <!-- Messages -->
-                <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto p-5">
+                <div id="chat-messages" class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
                     <p class="text-sm opacity-60" id="chat-empty">
                         No messages yet.
                     </p>
                 </div>
 
                 <!-- Message Input -->
-                <div class="border-t border-cosmos-line p-4">
+                <div class="shrink-0 border-t border-white/10 p-3 sm:p-4">
                     <form id="chat-form" class="flex gap-2">
                         @csrf
 
@@ -72,14 +76,14 @@
 
         <!-- Timer Settings Side Panel -->
         <aside id="settings-panel"
-            class="fixed right-0 top-0 z-40 h-full w-80 translate-x-full bg-cosmos-panel shadow-xl transition-transform duration-300"
+            class="fixed right-0 top-0 z-40 h-dvh w-[min(90vw,20rem)] max-w-full translate-x-full overflow-y-auto overscroll-contain bg-cosmos-panel shadow-xl transition-transform duration-300"
         >
             <div class="flex items-center justify-between border-b border-cosmos-line px-5 py-4">
                 <h2 class="font-semibold">
                     Timer Settings
                 </h2>
-                <button type="button" id="settings-close" class="rounded-lg px-2 py-1 opacity-70 hover:opacity-100">
-                    X
+                <button type="button" id="settings-close" class="rounded-lg px-2 py-1 text-cosmos-muted transition hover:text-white" aria-label="Close timer settings">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
@@ -121,7 +125,7 @@
 
             </div>
             
-        <div class="space-y-5 p-5">
+        <div class="space-y-5 p-5 mb-4">
             <h3 class="text-sm font-semibold">
                 Pomodoro Technique
             </h3>
@@ -156,13 +160,13 @@
 
         </aside>
 
-        <div class="mx-auto">
+        <div class="mx-auto w-full">
 
             <!-- Session Panel -->
-            <section class="relative on-indigo rounded-3xl bg-cosmos-purple p-0 text-cosmos-text shadow-md flex-col">
+            <section class="relative flex min-h-[calc(100dvh-110px)] flex-col on-indigo rounded-3xl bg-cosmos-purple p-4 text-cosmos-text shadow-md sm:p-6 md:p-8">
 
                 <!-- Session Heading -->
-                <div class="py-16 text-center">
+                <div class="px-10 py-3 text-center sm:py-4 md:py-5">
                     <h2 class=" text-lg font-bold text-cosmos-text">
                         Session:
                     </h2>
@@ -174,13 +178,13 @@
 
 
                 <!-- Timer -->
-                <div class="py-16 text-center">
+                <div class="mt-auto px-2 py-3 text-center sm:py-4 md:py-5">
 
                     <div id="phase-label" class="mt-2 text-lg font-medium text-cosmos-text">
                         Focus
                     </div>
 
-                    <div id="timer" class="mt-4 text-9xl font-medium tracking-tight text-cosmos-text">
+                    <div id="timer" class="mt-4 text-7xl font-medium tracking-wider text-white sm:text-7xl md:text-8xl lg:text-9xl">
                         {{ $activeSession ? sprintf('%02d:00', $session->focus_duration) : '25:00' }}
                     </div>
 
@@ -204,7 +208,7 @@
 
                                     <button type="button"
                                         id="end-session"
-                                        class="mt-3 rounded-xl btn-quiet px-5 py-2 text-sm transition">
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                         End Session
                                     </button>
                                 </form>
@@ -216,7 +220,7 @@
 
                                     <button type="button"
                                         id="leave-session"
-                                        class="mt-3 rounded-xl btn-quiet px-5 py-2 text-sm transition">
+                                        class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                         Leave Session
                                     </button>
                                 </form>
@@ -229,7 +233,7 @@
 
                                 <button type="button"
                                     id="end-session"
-                                    class="mt-3 rounded-xl btn-quiet px-5 py-2 text-sm transition">
+                                    class="mt-3 rounded-xl border border-white/20 px-5 py-2 text-sm transition hover:bg-rose-700 hover:text-white">
                                     End Session
                                 </button>
                             </form>
@@ -260,8 +264,7 @@
                     </svg>
                 </button>
 
-                <!-- Session participants -->
-                <div class="py-16 text-center">
+                <div class="mt-auto px-2 py-3 text-center sm:py-4 md:py-5">
 
                     @if ($activeSession && auth()->check())
 

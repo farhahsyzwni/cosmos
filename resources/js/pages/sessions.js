@@ -44,19 +44,32 @@ const chatPanel = document.getElementById('chat-panel');
 const chatToggle = document.getElementById('chat-toggle');
 const chatClose = document.getElementById('chat-close');
 
+const panelBackdrop = document.getElementById('panel-backdrop');
+
+function closePanels() {
+    chatPanel.classList.add('-translate-x-full');
+    settingsPanel.classList.add('translate-x-full');
+    panelBackdrop.classList.add('hidden');
+}
+
+// Open Chat
 if (chatToggle && chatPanel) {
     chatToggle.addEventListener('click', () => {
-        chatPanel.classList.toggle('-translate-x-full');
+        const isOpen = !chatPanel.classList.contains('-translate-x-full');
 
-        if (!chatPanel.classList.contains('-translate-x-full')) {
+        closePanels();
+
+        if (!isOpen) {
+            chatPanel.classList.remove('-translate-x-full');
+            panelBackdrop.classList.remove('hidden');
             loadChatMessages();
         }
     });
 }
-if (chatClose && chatPanel) {
-    chatClose.addEventListener('click', () => {
-        chatPanel.classList.add('-translate-x-full');
-    });
+
+// Close Chat
+if (chatClose) {
+    chatClose.addEventListener('click', closePanels);
 }
 
 const isSharedSession = config.shared === 'true';
@@ -182,15 +195,28 @@ const settingsPanel = document.getElementById('settings-panel');
 const settingsToggle = document.getElementById('settings-toggle');
 const settingsClose = document.getElementById('settings-close');
 
-if (settingsToggle && settingsPanel) {
+// Open Timer Settings
+ if (settingsToggle && settingsPanel) {
     settingsToggle.addEventListener('click', () => {
-        settingsPanel.classList.toggle('translate-x-full');
+        const isOpen = !settingsPanel.classList.contains('translate-x-full');
+
+        closePanels();
+
+        if (!isOpen) {
+            settingsPanel.classList.remove('translate-x-full');
+            panelBackdrop.classList.remove('hidden');
+        }
     });
 }
-if (settingsClose && settingsPanel) {
-    settingsClose.addEventListener('click', () => {
-        settingsPanel.classList.add('translate-x-full');
-    });
+
+// Close Timer Settings
+if (settingsClose) {
+    settingsClose.addEventListener('click', closePanels);
+}
+
+// Close when clicking outside
+if (panelBackdrop) {
+    panelBackdrop.addEventListener('click', closePanels);
 }
 
 // ------------------------------------------------------------
@@ -751,14 +777,15 @@ if (copyLinkButton) {
     copyLinkButton.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(shareLinkInput.value);
-            copyMessage.classList.remove('hidden');
-            copyLinkButton.textContent = 'Copied!';
-        } catch (error) {
-            shareLinkInput.select();
-            document.execCommand('copy');
+            copyLinkButton.textContent = "Copied!";
+            copyMessage.textContent = 'Link copied!';
 
-            copyMessage.classList.remove('hidden');
-            copyLinkButton.textContent = 'Copied!';
-        }
+            setTimeout(() => {
+                copyLinkButton.textContent = 'Copy';
+                copyMessage.textContent = '';
+            }, 2000);
+        } catch (error) {
+            copyMessage.textContent = 'Unable to copy link.';
+            }
     });
 }
