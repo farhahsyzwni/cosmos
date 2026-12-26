@@ -14,9 +14,13 @@ class TaskList extends Model
 
     public $timestamps = false;
 
+    // Folder colors the user can choose. Each one has a .folder-{name} class in app.css.
+    public const COLORS = ['indigo', 'ocean', 'teal', 'plum', 'rose', 'slate'];
+
     protected $fillable = [
     'user_id',
     'list_title',
+    'folder_color',
     'created_at',
     ];
 

@@ -1,3 +1,14 @@
+/*
+ * COSMOS design file. All colors and shared styles live here.
+ *
+ * Order of this file:
+ *   @theme       the color palette. Change a color here and every page follows.
+ *   base         default look of plain HTML elements
+ *   components   shared classes such as .btn-primary, .panel and .field
+ *
+ * Spacing and positioning stay in the Blade files as Tailwind classes.
+ */
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,24 +20,133 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Cosmos Brand Colors */
-    --color-cosmos-bg: #130B25;
-    --color-cosmos-deep: #1A0E32;
-    --color-cosmos-surface: #302851;
-    --color-cosmos-aqua: #8ECECE;
-    --color-cosmos-blue: #a5f3fc;
-    --color-cosmos-purple: #593B9F;
+    /*
+     * Each --color-cosmos-NAME can be used as bg-cosmos-NAME, text-cosmos-NAME,
+     * border-cosmos-NAME and so on.
+     */
 
-    /*Cosmos Text Colors */
-    --color-cosmos-text: #FFFFFF;
-    --color-cosmos-muted: #D9D4E8;
+    /* Backgrounds, from darkest to lightest */
+    --color-cosmos-bg: #161527;       /* page background, inside of input fields */
+    --color-cosmos-deep: #1B1A30;     /* logo circle */
+    --color-cosmos-panel: #201F37;    /* cards, pop-ups and side panels */
+    --color-cosmos-surface: #2C2B48;  /* small raised items, such as tooltips */
+    --color-cosmos-purple: #2F2E56;   /* page headers, session panel, login box */
+    --color-cosmos-indigo: #474A78;   /* profile circles, your own chat messages */
+    --color-cosmos-line: #393857;     /* borders and dividers */
 
-    /* Cosmos Task Page Colors */
-    --color-cosmos-task-bg: #130B25;
-    --color-cosmos-task-panel: #302851;
-    --color-cosmos-task-border: #51436F;
-    --color-cosmos-task-text: #FFFFFF;
-    --color-cosmos-task-muted: #D9D4E8;
-    --color-cosmos-task-lavender: #8ECECE;
-    --color-cosmos-task-tab: #3B2D5B;
+    /* Accents */
+    --color-cosmos-aqua: #8ECECE;     /* main buttons, focus data, active items */
+    --color-cosmos-blue: #8FB8DE;     /* links on the login box, second accent */
+    --color-cosmos-lilac: #A9A5CE;    /* third accent */
+    --color-cosmos-amber: #E3A94F;    /* streak, pending */
+    --color-cosmos-danger: #EBA5A5;   /* delete, errors, overdue */
+
+    /* Text */
+    --color-cosmos-text: #EEEDF5;
+    --color-cosmos-muted: #B1AFC8;
+}
+
+@layer base {
+    /* Gives date pickers, number arrows and scrollbars their dark version */
+    html { color-scheme: dark; }
+
+    button:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+    /* ---------- Buttons ----------
+     * .btn sets the size and shape. The others set only the color, so they can
+     * also be used on a button that already has its own size:
+     *   <button class="btn btn-primary">             standard size
+     *   <button class="px-8 py-2 btn-primary">       own size
+     */
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary { @apply bg-cosmos-aqua text-cosmos-bg hover:brightness-110 disabled:opacity-50; }
+    .btn-quiet { @apply border border-cosmos-line text-cosmos-text hover:border-cosmos-lilac hover:bg-white/5; }
+    .btn-danger { @apply bg-cosmos-danger text-cosmos-bg hover:brightness-110; }
+
+    /* Button with only an icon */
+    .icon-btn {
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-cosmos-muted transition-colors hover:bg-white/10 hover:text-cosmos-text;
+    }
+
+    /* On the indigo session panel a normal border is too faint */
+    .on-indigo .btn-quiet { @apply border-cosmos-lilac/50; }
+
+    /* ---------- Forms ----------
+     * .field-color sets only the color. .field adds the standard size.
+     */
+    .field-color,
+    .field {
+        @apply border-cosmos-line bg-cosmos-bg text-cosmos-text placeholder:text-cosmos-muted/80 focus:border-cosmos-aqua disabled:opacity-60;
+    }
+
+    .field { @apply w-full rounded-lg border px-4 py-3 text-sm outline-none; }
+    .field-label { @apply mb-2 block text-sm font-medium; }
+
+    /* Checkbox. The tick is a small square cut into shape with clip-path. */
+    .check {
+        @apply grid h-5 w-5 shrink-0 cursor-pointer appearance-none place-content-center rounded border-2 border-cosmos-lilac transition-colors checked:border-cosmos-aqua checked:bg-cosmos-aqua;
+    }
+
+    .check::before {
+        content: '';
+        @apply h-2.5 w-2.5 scale-0 bg-cosmos-bg;
+        clip-path: polygon(14% 44%, 0 65%, 45% 100%, 100% 16%, 82% 0, 41% 66%);
+    }
+
+    .check:checked::before { @apply scale-100; }
+
+    .form-error { @apply border-cosmos-danger/50 bg-cosmos-danger/10 text-cosmos-danger; }
+
+    /* ---------- Boxes and layout ---------- */
+    .panel { @apply rounded-2xl border border-cosmos-line bg-cosmos-panel; }
+
+    .page { @apply w-full px-6 py-8 lg:px-10; }
+
+    /* Full-width indigo band at the top of Tasks and Dashboard */
+    .page-header { @apply bg-cosmos-purple px-6 py-10 lg:px-10; }
+    .page-title { @apply text-3xl font-semibold tracking-tight sm:text-4xl; }
+
+    .link { @apply font-semibold text-cosmos-aqua underline decoration-cosmos-aqua/40 underline-offset-4 hover:text-cosmos-text; }
+
+    /* ---------- Navbar ----------
+     * Every link has a see-through line, so nothing shifts when it gets its color.
+     */
+    .nav-link { @apply border-b-2 border-transparent pt-1.5 pb-1 text-cosmos-muted transition-colors hover:text-cosmos-text; }
+    .nav-link.is-active { @apply border-cosmos-aqua font-semibold text-cosmos-aqua; }
+
+    /* Circle with the first letter of a username */
+    .avatar { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cosmos-indigo font-semibold text-cosmos-text; }
+
+    /* ---------- Chat messages ---------- */
+    .bubble { @apply bg-cosmos-surface text-cosmos-text; }
+    .bubble-mine { @apply bg-cosmos-indigo text-cosmos-text; }
+
+    /* ---------- Task list folders ----------
+     * The user picks one of these colors for each list. To add a color:
+     *   1. add a line here
+     *   2. add the same name to COLORS in app/Models/TaskList.php
+     */
+    .folder-indigo { --folder: #474A78; }
+    .folder-ocean { --folder: #2F5D7C; }
+    .folder-teal { --folder: #2C655F; }
+    .folder-plum { --folder: #69497A; }
+    .folder-rose { --folder: #7D4A60; }
+    .folder-slate { --folder: #4C5669; }
+
+    .folder-body { @apply transition-colors; background: var(--folder); }
+    .group:hover .folder-body { background: color-mix(in oklab, var(--folder), white 10%); }
+
+    /* The tab is a lighter version of the folder color */
+    .folder-tab { background: color-mix(in oklab, var(--folder), white 28%); }
+
+    /* Round color choices in the create and edit forms */
+    .swatch {
+        @apply block h-10 w-10 cursor-pointer appearance-none rounded-full border-2 border-transparent outline-offset-2 checked:outline-2 checked:outline-cosmos-text focus-visible:outline-2 focus-visible:outline-cosmos-aqua;
+        background: var(--folder);
+    }
 }

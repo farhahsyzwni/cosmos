@@ -3,80 +3,59 @@
     'createdAt' => null,
     'pendingTasks' => 0,
     'listId' => null,
+    'color' => 'indigo',
 ])
 
-<article class="group relative min-w-0 pt-5">
+{{-- folder-{color} sets the color. It is defined in resources/css/app.css. --}}
+<article class="group relative min-w-0 pt-4 folder-{{ $color }}">
 
-   {{-- Folder tab --}}
-    <div
-        class="absolute left-0 top-0 z-0 h-11 w-36 rounded-tl-[8px]
-               bg-[#3B315E]
-                transition-all duration-300
-                group-hover:bg-[#493B70]
-                group-hover:brightness-125"
-        style="
-            clip-path: polygon(0 0, 72% 0, 88% 42%, 100% 42%, 100% 100%, 0 100%);
-        "
-    ></div>
+    {{-- Folder tab --}}
+    <div class="folder-tab absolute top-0 left-0 h-8 w-28 rounded-t-xl"></div>
 
-    {{-- Edit and Delete actions --}}
-    <div class="absolute right-3 top-7 z-20 flex items-center gap-1.5">
-
-        {{-- Edit button --}}
-        <button
-            type="button"
-            class="edit-task-list flex h-8 w-8 items-center justify-center rounded-full bg-[#302851] text-white transition duration-200 hover:bg-[#327E9A]"
-            data-list-id="{{ $listId }}"
-            data-list-title="{{ $title }}"
-            title="Rename task list"
-            aria-label="Rename task list"
-        >
-            <i class="fa-solid fa-pen text-xs"></i>
-        </button>
-
-        {{-- Delete button --}}
-        <button
-            type="button"
-            class="delete-task-list flex h-8 w-8 items-center justify-center rounded-full bg-[#302851] text-white transition duration-200 hover:bg-red-500"
-            data-list-id="{{ $listId }}"
-            data-list-title="{{ $title }}"
-            title="Delete task list"
-            aria-label="Delete task list"
-        >
-            <i class="fa-solid fa-trash text-xs"></i>
-        </button>
-
-    </div>
-
-    {{-- Folder body --}}
+    {{-- Folder body: opens the list --}}
     <button
         type="button"
-        class="task-list-trigger relative z-10 block min-h-[150px] w-full border border-cosmos-task-border rounded-[6px] bg-[#302851] px-5 pb-5 pt-9 text-left shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-[#8ECECE] hover:shadow-[0_0_20px_rgba(142,206,206,0.35)] sm:px-6"
+        class="task-list-trigger folder-body relative flex min-h-44 w-full flex-col justify-between rounded-xl rounded-tl-none p-5 text-left"
         data-list="{{ $title }}"
         data-list-id="{{ $listId }}"
     >
+        <span class="block w-full pr-20 text-lg leading-snug font-semibold break-words">{{ $title }}</span>
 
-        {{-- Task list title --}}
-        <h2 class="mb-3 break-words pr-16 font-sans text-lg font-bold leading-tight text-white">
-            {{ $title }}
-        </h2>
-
-        {{-- Task list information --}}
-        <div class="text-xs font-semibold leading-snug text-[#8ECECE] space-y-1">
+        <span class="mt-6 flex w-full items-end justify-between gap-4">
+            <span>
+                <span class="pending-task-count block text-3xl font-semibold tabular-nums" data-list-id="{{ $listId }}">{{ $pendingTasks }}</span>
+                <span class="text-sm">pending</span>
+            </span>
 
             @if ($createdAt)
-                <p>Created at {{ $createdAt }}</p>
+                <span class="text-right text-xs">Created<br>{{ $createdAt }}</span>
             @endif
-
-            <p>
-                <span
-                    class="pending-task-count"
-                    data-list-id="{{ $listId }}"
-                >{{ $pendingTasks }}</span>
-                Pending Tasks
-            </p>
-
-        </div>
-
+        </span>
     </button>
+
+    {{-- Edit and delete --}}
+    <div class="absolute top-7 right-3 flex">
+        <button
+            type="button"
+            class="edit-task-list icon-btn text-cosmos-text"
+            data-list-id="{{ $listId }}"
+            data-list-title="{{ $title }}"
+            data-list-color="{{ $color }}"
+            title="Edit name and color"
+            aria-label="Edit {{ $title }}"
+        >
+            <i class="fa-solid fa-pen text-sm"></i>
+        </button>
+
+        <button
+            type="button"
+            class="delete-task-list icon-btn text-cosmos-text"
+            data-list-id="{{ $listId }}"
+            data-list-title="{{ $title }}"
+            title="Delete task list"
+            aria-label="Delete {{ $title }}"
+        >
+            <i class="fa-solid fa-trash text-sm"></i>
+        </button>
+    </div>
 </article>

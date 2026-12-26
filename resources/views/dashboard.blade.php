@@ -4,186 +4,52 @@
 
 @section('content')
 
-<div class="mx-auto w-full max-w-none px-6 py-8 lg:px-10">
+@php
+    $pendingTotal = $taskLists->sum('pending_tasks');
+    $todayDate = \Carbon\Carbon::now($timezone)->toDateString();
 
-    {{-- Welcome Section --}}
-    <x-ui.card class="mt-6 mb-6" padding="p-6 sm:p-8">
+    // One line per card. The numbers come from DashboardController.
+    $stats = [
+        ['value' => $currentStreak . ' ' . ($currentStreak === 1 ? 'Day' : 'Days'), 'title' => 'Current Streak', 'text' => 'Consecutive days of focus', 'icon' => 'fa-fire', 'color' => 'bg-orange-400/10 text-orange-400'],
+        ['value' => $completedSessions, 'title' => 'Completed Sessions', 'text' => 'Focus sessions completed', 'icon' => 'fa-circle-check', 'color' => 'bg-blue-400/10 text-blue-400'],
+        ['value' => "{$focusHours}h {$focusMinutes}m", 'title' => 'Total Focus Time', 'text' => 'Time spent focusing', 'icon' => 'fa-clock', 'color' => 'bg-purple-400/10 text-purple-400'],
+        ['value' => $tasksCompleted, 'title' => 'Completed Tasks', 'text' => 'Tasks successfully completed', 'icon' => 'fa-list-check', 'color' => 'bg-green-400/10 text-green-400'],
+    ];
+@endphp
 
-        {{-- Top Section --}}
-        <div class="flex items-start justify-between gap-4">
+{{-- Page header --}}
+<header class="page-header flex flex-col gap-6 pb-24 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+        <h1 class="page-title break-words">Hello, {{ auth()->user()->username }}!</h1>
+        <p class="mt-2">
+            Take a moment to review your productivity stats and pending tasks. Let's make today productive!
+        </p>
+    </div>
 
-            <div>
-                <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-[#8ECECE]">
-                    Welcome to Your Personalized Cosmos Dashboard
-                </p>
+    <a href="{{ route('sessions') }}" class="btn btn-primary">
+        <i class="fa-solid fa-hourglass-start"></i>
+        Start Focus Session
+    </a>
+</header>
 
-                <h1 class="text-3xl font-bold text-white">
-                    Hello, {{ auth()->user()->username }}!
-                </h1>
+<div class="page pt-0">
 
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Take a moment to review your productivity stats and pending tasks. Let's make today productive!
-                </p>
-            </div>
+    {{-- Productivity Overview: the cards overlap the header --}}
+    <div class="-mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach ($stats as $stat)
+            <x-ui.card class="shadow-lg shadow-black/20" padding="p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-3xl font-semibold">{{ $stat['value'] }}</p>
 
-            {{-- Decorative Icon --}}
-            <div class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#593B9F]">
-                <i class="fa-solid fa-face-smile-beam fa-2xl"></i>
-            </div>
-
-        </div>
-
-        {{-- Divider --}}
-        <div class="my-6 border-t border-white/10"></div>
-
-        {{-- Bottom Section --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-            <div>
-                <h2 class="font-semibold text-white">
-                    Ready for a focused session?
-                </h2>
-
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Your next productive moment starts here.
-                </p>
-            </div>
-
-            <a href="{{ route('sessions') }}"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#593B9F] to-[#4090B3] px-5 py-3 font-semibold text-white transition hover:brightness-110">
-
-                <i class="fa-solid fa-hourglass-start"></i>
-                Start Focus Session
-            </a>
-        </div>
-
-    </x-ui.card>
-
-    {{-- Productivity Overview --}}
-    <div class="mt-8">
-
-        <div class="mb-4">
-            <h2 class="text-xl font-bold text-white">
-                Your Productivity
-            </h2>
-
-            <p class="mt-1 text-sm text-cosmos-muted">
-                A quick overview of your focus journey.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {{-- Current Streak --}}
-            <x-ui.card padding="p-5">
-
-                <div class="flex items-center justify-between">
-
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-400/10">
-                        <i class="fa-solid fa-fire text-xl text-orange-400"></i>
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $stat['color'] }}">
+                        <i class="fa-solid {{ $stat['icon'] }}"></i>
                     </div>
-
-                    <span class="text-xs font-semibold text-cosmos-muted">
-                        01
-                    </span>
                 </div>
 
-                <p class="mt-5 text-3xl font-bold text-white">
-                    {{ $currentStreak }} {{ $currentStreak === 1 ? 'Day' : 'Days' }}
-                </p>
-
-                <h3 class="mt-1 font-semibold text-white">
-                    Current Streak
-                </h3>
-
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Consecutive days of focus
-                </p>
+                <h2 class="mt-3 font-semibold">{{ $stat['title'] }}</h2>
+                <p class="mt-1 text-sm text-cosmos-muted">{{ $stat['text'] }}</p>
             </x-ui.card>
-
-            {{-- Completed Sessions --}}
-            <x-ui.card padding="p-5">
-
-                <div class="flex items-center justify-between">
-
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#8ECECE]/10">
-                        <i class="fa-solid fa-circle-check text-xl text-[#8ECECE]"></i>
-                    </div>
-
-                    <span class="text-xs font-semibold text-cosmos-muted">
-                        02
-                    </span>
-
-                </div>
-
-                <p class="mt-5 text-3xl font-bold text-white">
-                    {{ $completedSessions }}
-                </p>
-
-                <h3 class="mt-1 font-semibold text-white">
-                    Completed Sessions
-                </h3>
-
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Focus sessions completed
-                </p>
-            </x-ui.card>
-
-            {{-- Total Focus Time --}}
-            <x-ui.card padding="p-5">
-
-                <div class="flex items-center justify-between">
-
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-400/10">
-                        <i class="fa-solid fa-clock text-xl text-purple-400"></i>
-                    </div>
-
-                    <span class="text-xs font-semibold text-cosmos-muted">
-                        03
-                    </span>
-
-                </div>
-
-                <p class="mt-5 text-3xl font-bold text-white">
-                    {{ $focusHours }}h {{ $focusMinutes }}m
-                </p>
-
-                <h3 class="mt-1 font-semibold text-white">
-                    Total Focus Time
-                </h3>
-
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Time spent focusing
-                </p>
-            </x-ui.card>
-
-            {{-- Tasks Completed --}}
-            <x-ui.card padding="p-5">
-
-                <div class="flex items-center justify-between">
-
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-400/10">
-                        <i class="fa-solid fa-list-check text-xl text-green-400"></i>
-                    </div>
-
-                    <span class="text-xs font-semibold text-cosmos-muted">
-                        04
-                    </span>
-
-                </div>
-
-                <p class="mt-5 text-3xl font-bold text-white">
-                    {{ $tasksCompleted }}
-                </p>
-
-                <h3 class="mt-1 font-semibold text-white">
-                    Completed Tasks
-                </h3>
-
-                <p class="mt-1 text-sm text-cosmos-muted">
-                    Tasks successfully completed
-                </p>
-            </x-ui.card>
-        </div>
+        @endforeach
     </div>
 
     {{-- Weekly Focus Graph and Calendar Columns --}}
@@ -220,7 +86,7 @@
 
                 {{-- Title and Subtitle --}}
                 <div>
-                    <h2 class="text-lg font-semibold text-white">
+                    <h2 class="text-lg font-semibold text-cosmos-text">
                         Weekly Focus Duration
                     </h2>
 
@@ -231,7 +97,7 @@
 
                 {{-- Weekly Total --}}
                 <div class="shrink-0 text-right">
-                    <p class="text-2xl font-bold text-white">
+                    <p class="text-2xl font-bold text-cosmos-text">
                         {{ $weeklyHours }}h {{ $weeklyMinutes }}m
                     </p>
 
@@ -259,7 +125,7 @@
                     {{-- Horizontal Gridlines --}}
                     <div class="absolute inset-0 flex flex-col justify-between">
                         @foreach ([0, 1, 2, 3, 4] as $line)
-                            <div class="w-full border-t border-white/10"></div>
+                            <div class="w-full border-t border-cosmos-line"></div>
                         @endforeach
                     </div>
 
@@ -274,11 +140,11 @@
                             <div class="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
 
                                 {{-- Hover Tooltip --}}
-                                <div class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#302851] px-3 py-2 text-xs text-white shadow-xl group-hover:block group-focus-within:block">
+                                <div class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-cosmos-line bg-cosmos-surface px-3 py-2 text-xs text-cosmos-text shadow-xl group-hover:block group-focus-within:block">
                                     <p class="font-semibold">
                                         {{ $day['day'] }}, {{ $day['date'] }}
                                     </p>
-                                    <p class="mt-1 text-[#8ECECE]">
+                                    <p class="mt-1 text-cosmos-aqua">
                                         {{ $formatDuration($day['minutes']) }}
                                     </p>
                                 </div>
@@ -288,11 +154,11 @@
                                     tabindex="0"
                                     title="{{ $day['day'] }}, {{ $day['date'] }}: {{ $formatDuration($day['minutes']) }}"
                                     aria-label="{{ $day['day'] }}, {{ $day['date'] }}: {{ $formatDuration($day['minutes']) }} of focus time"
-                                    class="relative z-10 mx-auto flex w-full max-w-12 items-end overflow-hidden rounded-t-lg bg-white/5 outline-none transition duration-300 group-hover:bg-[#8ECECE]/10 focus:ring-2 focus:ring-[#8ECECE]"
+                                    class="relative z-10 mx-auto flex w-full max-w-12 items-end overflow-hidden rounded-t-lg bg-white/5 outline-none transition duration-300 group-hover:bg-cosmos-aqua/10 focus:ring-2 focus:ring-cosmos-aqua"
                                     style="height: 100%;"
                                 >
                                     <div
-                                        class="w-full rounded-t-lg bg-[#8ECECE] transition-all duration-500 group-hover:bg-[#A8E5E5]"
+                                        class="w-full rounded-t-lg bg-cosmos-aqua transition-all duration-500 group-hover:brightness-110"
                                         style="height: {{ $barHeight }}%;"
                                     ></div>
                                 </div>
@@ -325,11 +191,11 @@
 
             {{-- Title and Subtitle --}}
             <div>
-                <h2 class="text-lg font-semibold text-white">
+                <h2 class="text-lg font-semibold text-cosmos-text">
                     Focus Calendar
                 </h2>
 
-                <p class="mt-1 flex items-center gap-1.5 text-xs text-cosmos-accent">
+                <p class="mt-1 flex items-center gap-1.5 text-xs text-cosmos-muted">
                     Select a date to view your focus activity.
                 </p>
             </div>
@@ -405,7 +271,7 @@
                                 'text-cosmos-muted opacity-40' => !$isCurrentMonth,
 
                                 // Today's date
-                                'text-cosmos-text font-semibold ring-2 ring-[#8ECECE] ring-inset' => $isCurrentMonth && $isToday,
+                                'text-cosmos-text font-semibold ring-2 ring-cosmos-aqua ring-inset' => $isCurrentMonth && $isToday,
 
                                 // Other dates in the selected month
                                 'text-cosmos-text' => $isCurrentMonth && !$isToday,
@@ -420,7 +286,7 @@
             {{-- Daily Focus Activity --}}
             <div
                 id="dailyFocusActivity"
-                class="mt-6 hidden rounded-xl border border-white/10 bg-white/5 p-4"
+                class="mt-6 hidden rounded-xl border border-cosmos-line bg-white/5 p-4"
             >
                 <div class="flex items-center justify-between">
                     <h3
@@ -444,364 +310,60 @@
                 ></p>
             </div>
         </x-ui.card>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-
-            const calendarGrid = document.getElementById('calendarDays');
-            const monthLabel = document.getElementById('calendarMonthLabel');
-            const dailyActivityPanel = document.getElementById('dailyFocusActivity');
-            const activityDate = document.getElementById('activityDate');
-            const activityDetails = document.getElementById('activityDetails');
-            const previousButton = document.getElementById('previousMonth');
-            const nextButton = document.getElementById('nextMonth');
-
-            const closeActivityButton = document.getElementById('closeDailyActivity');
-
-            closeActivityButton.addEventListener('click', () => {
-                dailyActivityPanel.classList.add('hidden');
-            });
-
-            let currentMonth = calendarGrid.dataset.month;
-
-            const today = calendarGrid.dataset.today;
-
-            const activityUrl = calendarGrid.dataset.activityUrl;
-
-            let monthlyActivity = {};
-
-            async function renderCalendar(monthString) {
-
-                // Request focus activity for the complete calendar range
-                try {
-                    const response = await fetch(
-                        `${activityUrl}?month=${encodeURIComponent(monthString)}`,
-                        {
-                            headers: {
-                                'Accept': 'application/json'
-                            }
-                        }
-                    );
-
-                    if (!response.ok) {
-                        throw new Error('Unable to load focus activity.');
-                    }
-
-                    const data = await response.json();
-
-                    monthlyActivity = data.activity || {};
-
-                } catch (error) {
-                    console.error('Calendar activity error:', error);
-                    monthlyActivity = {};
-                }
-
-                const [year, month] = monthString.split('-').map(Number);
-
-                // Get the first day of the selected month
-                const firstDay = new Date(Date.UTC(year, month - 1, 1));
-
-                // Get the number of days in the selected month
-                const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-
-                // Find the Monday before or on the first day
-                const startingDay = (firstDay.getUTCDay() + 6) % 7;
-
-                // Start the calendar from the first visible date
-                const calendarStart = new Date(firstDay);
-                calendarStart.setUTCDate(firstDay.getUTCDate() - startingDay);
-
-                // Update the month heading
-                monthLabel.textContent = firstDay.toLocaleDateString('en-US', {
-                    month: 'long',
-                    year: 'numeric',
-                    timeZone: 'UTC'
-                });
-
-                // Clear the previous calendar
-                calendarGrid.innerHTML = '';
-
-                // Generate all 42 calendar dates
-                for (let i = 0; i < 42; i++) {
-
-                    const currentDate = new Date(calendarStart);
-
-                    currentDate.setUTCDate(calendarStart.getUTCDate() + i);
-
-                    const dateYear = currentDate.getUTCFullYear();
-                    const dateMonth = currentDate.getUTCMonth() + 1;
-                    const day = currentDate.getUTCDate();
-
-                    const dateString =
-                        `${dateYear}-${String(dateMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-                    // Check whether the date belongs to the selected month
-                    const isCurrentMonth = dateMonth === month && dateYear === year;
-
-                    // Check whether the date has focus activity
-                    const activity = monthlyActivity[dateString];
-
-                    const dateCell = document.createElement('div');
-                    dateCell.className = 'flex justify-center';
-
-                    const dateNumber = document.createElement('span');
-
-                    dateNumber.className =
-                        'flex h-9 w-9 items-center justify-center rounded-full text-sm';
-
-                    // Style dates from other months
-                    if (!isCurrentMonth) {
-
-                        if (activity) {
-                            dateNumber.classList.add(
-                                'bg-[#8ECECE]/10',
-                                'text-[#8ECECE]/50',
-                                'font-semibold',
-                                'ring-1',
-                                'ring-[#8ECECE]/20'
-                            );
-                        } else {
-                            dateNumber.classList.add('text-cosmos-muted', 'opacity-40');
-                        }
-
-                    }
-
-                    // Highlight today with a subtle outline
-                    else if (dateString === today) {
-
-                        dateNumber.classList.add(
-                            'text-cosmos-text',
-                            'font-semibold',
-                            'ring-2',
-                            'ring-[#8ECECE]',
-                            'ring-inset'
-                        );
-
-                    }
-
-                    // Highlight dates with completed focus cycles
-                    else if (activity) {
-
-                        dateNumber.classList.add(
-                            'bg-[#8ECECE]/15',
-                            'text-[#8ECECE]',
-                            'font-semibold',
-                            'ring-1',
-                            'ring-[#8ECECE]/40'
-                        );
-
-                    }
-
-                    else {
-                        dateNumber.classList.add('text-cosmos-text');
-                    }
-
-                    dateNumber.textContent = day;
-
-                    // Only current-month dates are clickable
-                    if (isCurrentMonth) {
-
-                        dateNumber.classList.add(
-                            'cursor-pointer',
-                            'transition-all',
-                            'duration-200',
-                            'hover:bg-white/10',
-                            'hover:scale-110'
-                );
-
-                        dateNumber.addEventListener('click', () => {
-                            showDailyActivity(dateString);
-                        });
-
-                    }
-
-                    dateCell.appendChild(dateNumber);
-                    calendarGrid.appendChild(dateCell);
-                }
-
-                currentMonth = monthString;
-
-                // Update the URL without refreshing the page
-                const url = new URL(window.location.href);
-                url.searchParams.set('month', currentMonth);
-
-                window.history.pushState({}, '', url);
-            }
-
-            function showDailyActivity(dateString) {
-
-                // Get the selected date's activity
-                const activity = monthlyActivity[dateString];
-
-                // Format the date for display
-                const selectedDate = new Date(`${dateString}T00:00:00Z`);
-
-                const formattedDate = selectedDate.toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                    timeZone: 'UTC'
-                });
-
-                // Update the activity panel
-                activityDate.textContent = formattedDate;
-
-                if (activity) {
-
-                    const cycles = activity.cycles;
-                    const minutes = activity.minutes;
-
-                    activityDetails.textContent =
-                        `${cycles} completed focus cycle${cycles === 1 ? '' : 's'} · ${minutes} minutes of focus time`;
-
-                } else {
-
-                    activityDetails.textContent =
-                        'No completed focus cycles on this day. Keep going!';
-
-                }
-
-                // Show the activity panel
-                dailyActivityPanel.classList.remove('hidden');
-            }
-
-            function changeMonth(offset) {
-
-                const [year, month] = currentMonth.split('-').map(Number);
-
-                const date = new Date(Date.UTC(year, month - 1 + offset, 1));
-
-                const newMonth =
-                    `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
-
-                renderCalendar(newMonth);
-            }
-
-            previousButton.addEventListener('click', function () {
-                changeMonth(-1);
-            });
-
-            nextButton.addEventListener('click', function () {
-                changeMonth(1);
-            });
-
-            // Support browser back and forward buttons
-            window.addEventListener('popstate', function () {
-                const month = new URL(window.location.href).searchParams.get('month');
-
-                if (month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
-                    renderCalendar(month);
-                }
-            });
-
-            // Load focus activity for the initially displayed month
-        renderCalendar(currentMonth);
-
-        });
-    </script>
     </div>
 
     {{-- Pending Tasks --}}
-    <div class="mt-8">
-
-         <div class="mb-4">
-            <h2 class="text-xl font-bold text-white">
-                Pending Tasks
+    <section class="mt-10">
+        <div class="flex items-baseline justify-between gap-4">
+            <h2 class="text-xl font-semibold">
+                {{ $pendingTotal }} {{ $pendingTotal === 1 ? 'Task' : 'Tasks' }} Pending
             </h2>
-
-            <p class="mt-1 text-sm text-cosmos-muted">
-                Keep track of what's left to accomplish.
-            </p>
+            <a href="{{ route('tasks.index') }}" class="link text-sm">View All Tasks</a>
         </div>
 
-        <x-ui.card class="mt-6" padding="p-6">
+        <div class="mt-5 divide-y divide-cosmos-line border-y border-cosmos-line">
+            @forelse ($taskLists->where('pending_tasks', '>', 0) as $taskList)
+                <div class="grid gap-3 py-5 sm:grid-cols-[16rem_1fr] sm:gap-8">
 
-            {{-- Section Header --}}
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-xl font-bold text-white">
-                        {{ $taskLists->sum('pending_tasks') }} Tasks Pending
-                    </h2>
+                    {{-- Task list name, with its folder color --}}
+                    <h3 class="flex items-baseline gap-3 font-semibold folder-{{ $taskList->folder_color }}">
+                        <span class="folder-tab h-3 w-3 shrink-0 rounded-sm" aria-hidden="true"></span>
+                        <span class="min-w-0 break-words">{{ $taskList->list_title }}</span>
+                        <span class="font-normal text-cosmos-muted">{{ $taskList->pending_tasks }}</span>
+                    </h3>
+
+                    {{-- Its pending tasks --}}
+                    <ul class="min-w-0 space-y-3">
+                        @foreach ($taskList->tasks as $task)
+                            @php
+                                $isOverdue = $task->due_date && $task->due_date->toDateString() < $todayDate;
+                            @endphp
+
+                            <li class="flex items-baseline justify-between gap-6 text-sm">
+                                <span class="min-w-0 break-words">{{ $task->task_name }}</span>
+
+                                @if ($task->due_date)
+                                    <span class="shrink-0 {{ $isOverdue ? 'text-cosmos-danger' : 'text-cosmos-muted' }}">
+                                        {{ $isOverdue ? 'Overdue,' : 'Due' }} {{ $task->due_date->format('j M Y') }}
+                                    </span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
-
-                <a href="{{ route('tasks.index') }}"
-                    class="text-sm font-semibold text-[#8ECECE] transition hover:text-white">
-                    View All Tasks →
-                </a>
-            </div>
-
-            {{-- Task Lists --}}
-            <div class="mt-5 space-y-4">
-                @forelse ($taskLists->where('pending_tasks', '>', 0) as $taskList)
-
-                    <div class="rounded-xl border border-white/10 bg-white/5 p-4">
-
-                        {{-- Task List Name and Count --}}
-                        <div class="mb-3 flex items-center justify-between gap-3">
-
-                            <h3 class="font-semibold text-white">
-                                {{ $taskList->list_title }}
-                            </h3>
-
-                            <span class="shrink-0 rounded-full bg-[#8ECECE]/10 px-3 py-1 text-xs font-semibold text-[#8ECECE]">
-                                {{ $taskList->pending_tasks }}
-                                {{ $taskList->pending_tasks === 1 ? 'Task' : 'Tasks' }}
-                            </span>
-
-                        </div>
-
-                        {{-- Individual Pending Tasks --}}
-                        <div class="space-y-3">
-
-                            @foreach ($taskList->tasks as $task)
-
-                                <div class="flex items-start gap-3">
-
-                                    <i class="fa-regular fa-circle mt-1 text-sm text-cosmos-muted"></i>
-
-                                   <div class="min-w-0 flex-1">
-
-                                        <p class="text-sm text-white">
-                                           {{ $task->task_name }}
-                                        </p>
-
-                                        @if ($task->due_date)
-                                            <p class="mt-1 text-xs text-cosmos-muted">
-                                               Due {{ \Carbon\Carbon::parse($task->due_date)->format('j M Y') }}
-                                            </p>
-                                        @endif
-
-                                    </div>
-
-                                </div>
-
-                            @endforeach
-                        </div>
-
-                   </div>
-
-                @empty
-
-                    <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-8 text-center">
-
-                        <i class="fa-solid fa-circle-check mb-3 text-2xl text-[#8ECECE]"></i>
-
-                        <p class="font-semibold text-white">
-                            You're all caught up!
-                        </p>
-
-                        <p class="mt-1 text-sm text-cosmos-muted">
-                            No pending tasks at the moment.
-                        </p>
-
-                    </div>
-
-                @endforelse
-
-            </div>
-
-        </x-ui.card>
-    </div>
+            @empty
+                <div class="py-10 text-center">
+                    <i class="fa-solid fa-circle-check mb-3 text-2xl text-cosmos-aqua"></i>
+                    <p class="font-semibold">You're all caught up!</p>
+                    <p class="mt-1 text-sm text-cosmos-muted">No pending tasks at the moment.</p>
+                </div>
+            @endforelse
+        </div>
+    </section>
 
 </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/pages/dashboard.js')
+@endpush
